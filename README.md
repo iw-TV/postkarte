@@ -9,9 +9,18 @@ Make animated postcards for friends and family: pick a scene, add a name and you
 ![Three postcards: winter wonderland, how a robot sees Christmas, Christmas market in Trier](docs/preview.jpg)
 
 - 16 scenes: three views of Trier, winter wonderland, how a robot sees Christmas, a winter village, New Year's Eve, Lunar New Year and eight cities. Santa can fly over any of them.
-- English and German, for phone and desktop.
+- English and German, for phone and desktop. Greetings in ten more languages, from French to Arabic, can take turns on the card.
 - One HTML file. No server, no account, no tracking. Texts, photos and signature stay in the browser.
 - 3D renderer (WebGL 2), GIF encoder, MP4 packer and music are written from scratch, without runtime dependencies.
+
+## Examples
+
+Two films made with the same 3D engine. Click a picture to play the video with sound.
+
+| Last mission of the year | Happy holidays |
+| --- | --- |
+| [![Film: robots deliver parcels to the Christmas tree in front of the Porta Nigra](docs/examples/last-mission.webp)](docs/examples/last-mission.mp4) | [![Film: Hauptmarkt in Trier, the postcard turns over](docs/examples/happy-holidays.webp)](docs/examples/happy-holidays.mp4) |
+| Five robots, five parcels, greetings in several languages. The camera, texts and story are extra code, not part of the builder. | Shows the front, the written back and six of the scenes. |
 
 ## Work on it
 
@@ -28,6 +37,7 @@ npm test
 | --- | --- |
 | `src/scenes.js` | The buildings and scenes. Add your own city here |
 | `src/engine.js` | 3D engine: materials, light, snow, build effects, guests |
+| `src/greetings.js` | Greetings in other languages. One line per language |
 | `src/card.js` | Front, back, stamp, GIF export |
 | `src/video.js`, `src/music.js` | MP4 export and the music |
 | `src/app.js`, `src/page.html` | User interface, texts, help |
@@ -35,6 +45,8 @@ npm test
 | `REBUILD.md` | Prompt to rebuild the whole thing with any AI assistant |
 
 Every pull request is built and tested in a real browser. Every change on `main` that passes goes live on GitHub Pages.
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

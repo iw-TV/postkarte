@@ -28,7 +28,7 @@ class Card{
     // Untertitel als Handschrift im Bild, schreibt sich beim Einschalten der Lichter
     if(CITY[st.kind].pen){const q=st.cap??CITY[st.kind].cap[st.lang],m=v.lit;if(q&&m>0){let z=78;do c.font=font('pen',z);while(c.measureText(q).width>W-120&&--z>26);const n=c.measureText(q).width;c.save();c.translate(W/2,B+54+196+30+z*.38);c.rotate(-.035);c.beginPath();c.rect(-n/2-12,-z,(n+24)*m,z*1.6);c.clip();c.textAlign='center';c.fillStyle=c.strokeStyle='#F3C277';c.lineWidth=z/42;c.fillText(q,0,0);c.strokeText(q,0,0);c.restore()}}
     const fr=rng(st.seed+9);c.fillStyle='#FDFCF8';for(let i=0;i<(CITY[st.kind].snow??78);i++){const x0=fr()*W,y0=fr(),n=2+Math.floor(fr()*3),z=.8+n*.42+fr()*.7,p=fr()*TAU,y=(y0+v.t*n)%1*(H+10)-5;if(y>70){c.globalAlpha=.55+.4*fr();c.beginPath();c.arc(x0+Math.sin(v.t*TAU*3+p)*9,y,z,0,TAU);c.fill()}else fr()}c.globalAlpha=1;c.restore();
-    px(c,st.head,fit(c,st.head,IW-40,36),B+20,B+44,'left',th.ink);px(c,line,font('txt',22,560),B,H-19,'left','#26313A');
+    {const[hd,al]=v.gr||[st.head,1];c.globalAlpha=al;px(c,hd,fit(c,hd,IW-40,36),B+20,B+44,'left',th.ink);c.globalAlpha=1}px(c,line,font('txt',22,560),B,H-19,'left','#26313A');
     return this.f}
   wrap(c,s,w){const o=[];for(const p of s.split('\n')){let l='';for(const q of p.split(' ')){const t=l?l+' '+q:q;if(c.measureText(t).width>w&&l){o.push(l);l=q}else l=t}o.push(l)}return o}
   // Satz für die Nachricht: sucht für jeden Absatz die Umbrüche mit dem ruhigsten rechten Rand.
@@ -68,7 +68,7 @@ class Card{
   // Bild der Endlosschleife zum Zeitpunkt s (Sekunden)
   frame(c,st,s){s%=DUR;const t=s/DUR,sw=Math.sin(t*TAU)*.27,un=1-smooth(T.front,T.un,s),b=s<T.un?un:clamp((s-T.un)/(T.build-T.un)),lit=s<T.front?1:st.mode==10?(s<T.un?1-smooth(T.front,T.un,s):smooth(T.un+.2,T.build+.9,s)):s<T.un?0:smooth(T.build-.3,T.build+1.1,s);
     const a=s<T.flip?0:s<T.flip2?Math.PI*smooth(T.flip,T.back,s):Math.PI*(1+smooth(T.flip2,DUR,s));const cs=Math.cos(a);
-    const fr=cs>=0?this.front(st,{b,t,az:sw,lit}):null,bk=cs<0?this.back(st,s<T.flip2?clamp((s-T.back+.3)/2.4):1):null;this.compose(c,a,st,fr,bk)}
+    const fr=cs>=0?this.front(st,{b,t,az:sw,lit,gr:greetAt(st,s)}):null,bk=cs<0?this.back(st,s<T.flip2?clamp((s-T.back+.3)/2.4):1):null;this.compose(c,a,st,fr,bk)}
 }
 // Unterschrift: Striche als Punkte [x,y,zeit]; schnelle Züge werden dünner, p = gezeichneter Anteil
 function drawSig(c,sig,x,y,w,h,p,col,lw){let a=1e9,b=1e9,d=-1e9,e=-1e9,n=0;for(const s of sig)for(const q of s){a=Math.min(a,q[0]);d=Math.max(d,q[0]);b=Math.min(b,q[1]);e=Math.max(e,q[1]);n++}

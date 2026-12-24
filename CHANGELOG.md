@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to the postcard builder. Newest version first.
+
+## 1.1.0 (24 December 2026)
+
+### New
+
+- "More languages": greetings in French, Arabic, Spanish, Turkish, Italian, Polish, Ukrainian, Chinese, Portuguese and Dutch take turns on the card. One language or several.
+- Two example films in the README.
+
+### Fixed
+
+- The 3D view did not start on Android phones with certain Mali graphics chips, for example the Samsung Galaxy A51.
+- If the 3D view cannot start, the page now says why instead of showing an empty card.
+
+## 1.0.0 (24 December 2026)
+
+First public version.
+
+- 16 scenes: Trier (Hauptmarkt, cathedral, Porta Nigra), winter wonderland, how a robot sees Christmas, winter village, New Year's Eve, Lunar New Year, Munich, London, Paris, Beirut, New York, San Francisco, Sydney and Brisbane.
+- Export as GIF, MP4 (with or without music) and PNG.
+- Own text, signature and stamp photo. Everything stays in the browser.
+- English and German, for phone and desktop.
+- Prompt to rebuild the project with any AI assistant.
