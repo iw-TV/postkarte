@@ -120,6 +120,52 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.context().close();
 }
 
+// Musik trotz Stummschalter: Der Lautsprecherknopf meldet Safari eine Wiedergabe an
+{
+  const page = await browser.newPage();
+  await page.addInitScript(flatScene);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }));
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#mu');
+  const on = await page.evaluate(() => navigator.audioSession.type);
+  await page.click('#mu');
+  check('speaker button asks for playback, even on silent', on === 'playback' && await page.evaluate(() => navigator.audioSession.type) === 'auto');
+  await page.close();
+}
+
+// Tippen auf dem iPhone: Safari meldet die Tastatur nur über visualViewport und schiebt die Seite hoch
+{
+  const context = await browser.newContext({ viewport: { width: 393, height: 745 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'de-DE', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1' });
+  const page = await context.newPage();
+  await page.addInitScript(flatScene);
+  await page.addInitScript(() => {
+    const v = new EventTarget(), real = { height: 745, offsetTop: 0 };
+    for (const k of ['height', 'offsetTop']) Object.defineProperty(v, k, { get: () => real[k] });
+    Object.defineProperty(v, 'width', { get: () => innerWidth });
+    Object.defineProperty(window, 'visualViewport', { value: v });
+    window.keyboard = (height, offsetTop) => { Object.assign(real, { height, offsetTop }); v.dispatchEvent(new Event('resize')); v.dispatchEvent(new Event('scroll')); };
+  });
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#steps [data-s="3"]');
+  for (const [id, height, offset, limit] of [['cap', 365, 0, 365], ['adr', 465, 120, 365], ['head', 365, 60, 365]]) {
+    await page.click('#' + id);
+    const early = await page.evaluate(i => document.querySelector('#' + i).getBoundingClientRect().bottom < 400, id);
+    await page.evaluate(([h, o]) => keyboard(h, o), [height, offset]);
+    const fits = await page.waitForFunction(([i, o, l]) => {
+      const card = document.querySelector('#c').getBoundingClientRect(), field = document.querySelector('#' + i).getBoundingClientRect();
+      return card.top >= o && card.height > 150 && field.top >= card.bottom && field.bottom <= o + l && !document.querySelector('.bar').offsetHeight;
+    }, [id, offset, limit], { timeout: 20000 }).then(() => true, () => false);
+    check(`typing on iPhone keeps card and field visible (${id}, ${height}/${offset})`, early && fits);
+    if (id == 'cap') await page.screenshot({ path: `${shots}iphone-typing.png` });
+    await page.evaluate(() => { document.activeElement.blur(); keyboard(745, 0); });
+    await page.waitForFunction(() => !document.body.classList.contains('tippt'));
+  }
+  check('iPhone layout returns after typing', await page.evaluate(() => !document.body.style.height && document.querySelector('.bar').getBoundingClientRect().bottom <= innerHeight + 1));
+  await context.close();
+}
+
 // Tippen auf Android: Karte und aktives Feld bleiben sichtbar, danach ist alles wieder da
 {
   const context = await browser.newContext({ viewport: { width: 384, height: 720 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'de-DE', userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-A515F) AppleWebKit/537.36 Chrome/136.0.0.0 Mobile Safari/537.36' });
