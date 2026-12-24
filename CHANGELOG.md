@@ -2,6 +2,12 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.1.1 (24 December 2026)
+
+### Improved
+
+- Smoother preview on phones with weaker graphics: shadows and reflections are refreshed in turns, and the preview lowers its resolution sooner when a phone cannot keep up. Exported cards keep their full quality.
+
 ## 1.1.0 (24 December 2026)
 
 ### New
