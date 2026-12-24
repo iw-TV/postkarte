@@ -1,6 +1,6 @@
 // Öffnet die fertige Seite in einem echten Browser und prüft, was Besucher brauchen.
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const page_ = new URL('../dist/index.html', import.meta.url).href;
@@ -122,6 +122,12 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.click('#hb');
   check('help still works without 3D', (await page.textContent('#leg')).length > 100);
   await context.close();
+}
+
+// 6. Mali-Grafikchips (viele Samsung-Handys) lehnen Array-Konstruktoren im Shader ab
+{
+  const engine = readFileSync(new URL('../src/engine.js', import.meta.url), 'utf8');
+  check('no array constructors in shaders', !/\b(vec[234]|float|int|mat[234]) ?\[\d*\] ?\(/.test(engine.replace(/^\s*\/\/.*$/gm, '')));
 }
 
 await browser.close();

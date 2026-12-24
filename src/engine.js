@@ -97,7 +97,7 @@ layout(location=0)out vec4 o;layout(location=1)out vec4 em;
 float hs(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return ns(p)*.55+ns(p*2.1)*.28+ns(p*4.3)*.17;}
-const vec2 pd[12]=vec2[12](vec2(-.33,-.84),vec2(.75,-.45),vec2(-.94,-.1),vec2(.34,.29),vec2(-.4,.35),vec2(.96,.2),vec2(-.2,-.2),vec2(.1,-.95),vec2(.5,.8),vec2(-.7,.65),vec2(-.05,.9),vec2(.3,-.25));
+uniform vec2 pd[12];
 float shade(sampler2DShadow t,mat4 m,vec3 p,float r,float bias){vec3 q=(m*vec4(p,1.)).xyz*.5+.5;float a=hs(vec3(gl_FragCoord.xy,1.))*6.28,s=0.;mat2 k=mat2(cos(a),sin(a),-sin(a),cos(a));for(int i=0;i<12;i++)s+=texture(t,vec3(q.xy+k*pd[i]*r,q.z-bias));return s/12.;}
 const vec3 WARM=vec3(1.,.50,.17);
 void put(vec3 c,vec3 e){c=c*1.05;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);em=vec4(e,clamp(1.-length(uEye-P)/250.,.004,1.));}
@@ -164,7 +164,7 @@ void main(){if(uMir>.5&&P.y<.03)discard;vec3 n=normalize(N);float mt=M;bool gnd=
  vec3 H=normalize(uSun+V);c+=sp*pow(max(dot(n,H),0.),gl)*sh*key*step(0.,nl);
  float fr=pow(1.-max(dot(n,V),0.),4.);c+=vec3(.30,.38,.5)*fr*.16*sky*(M==0.?.7:1.);
  // warmes Licht: Baum, Buden, Tore, Fensterschein
- vec3 lp[5]=vec3[5](vec3(uTr.x,5.5,uTr.y+1.5),vec3(-8.9,2.3,14.4),vec3(8.9,2.3,14.4),vec3(-3.4,4.2,-1.5),vec3(3.4,4.2,-1.5));float li[5]=float[5](17.,9.,9.,10.*uGate,10.*uGate);
+ vec3 lp[5];lp[0]=vec3(uTr.x,5.5,uTr.y+1.5);lp[1]=vec3(-8.9,2.3,14.4);lp[2]=vec3(8.9,2.3,14.4);lp[3]=vec3(-3.4,4.2,-1.5);lp[4]=vec3(3.4,4.2,-1.5);float li[5];li[0]=17.;li[1]=9.;li[2]=9.;li[3]=10.*uGate;li[4]=10.*uGate;
  for(int i=0;i<5;i++){vec3 d=lp[i]-P;float r2=dot(d,d);d/=sqrt(r2);float a=li[i]/(1.+r2*.55);if(i==0&&length(P-vec3(uTr.x,6.,uTr.y))<5.&&M!=0.)a*=.45;vec3 lc=WARM*a*uLit*bd;c+=al*lc*max(dot(n,d)*.75+.25,0.)*1.5;c+=sp*lc*pow(max(dot(n,normalize(d+V)),0.),gl)*2.;}
  for(int i=0;i<uRn;i++){vec2 d=P.xz-uRb[i].xy-uRb[i].zw*1.7;float f=dot(d,uRb[i].zw),sd=abs(d.x*uRb[i].w-d.y*uRb[i].z);if(f>0.){float a=smoothstep(.25+f*.42,f*.12,sd)*3.4/(1.+f*f*.10)*smoothstep(4.5,.2,P.y)*smoothstep(0.,.5,f);vec3 ld=normalize(vec3(uRb[i].x,1.1,uRb[i].y)-P);c+=(al*(.25+.75*max(dot(n,ld),0.))+wet*.10)*vec3(.80,.90,1.)*a;}}
  c+=al*WARM*uLit*bd*.35*exp(-max(P.y,0.)*.22)*smoothstep(19.,9.,length(P.xz-vec2(0.,8.)));
@@ -185,10 +185,13 @@ function flug(d){const B=[];for(const k of['box','cyl','ball','leaf']){const a=d
   for(const fy of[24,26,28,30.5,33])for(const[fx,fz]of[[18.5,14],[19.5,15.5],[20.5,17.5],[21.5,20]])if(!hit(fx,fy,fz))return[fx,fy,fz];return[21.5,38,20]}
 class Scene{
   constructor(){
-    const c=this.cv=document.createElement('canvas');const g=this.g=c.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!g)throw Error('WebGL2 fehlt');
+    const c=this.cv=document.createElement('canvas');const g=this.g=c.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!g)throw Error('no WebGL2');
     const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x};
     const pr=(v,f)=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,v));g.attachShader(p,sh(g.FRAGMENT_SHADER,f));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));const u={};return{p,u:k=>k in u?u[k]:u[k]=g.getUniformLocation(p,k)}};
-    this.main=pr(VS,FS);this.depth=pr(VS,'#version 300 es\nprecision highp float;precision highp int;void main(){}');this.blur=pr(QV,BL);this.comp=pr(QV,CP);this.dofp=pr(QV,DF);this.qv=g.createVertexArray();
+    this.main=pr(VS,FS);this.depth=pr(VS,'#version 300 es\nprecision highp float;precision highp int;void main(){}');this.blur=pr(QV,BL);this.comp=pr(QV,CP);this.dofp=pr(QV,DF);
+    // Streumuster der Schatten als Uniform: Mali-Treiber (z. B. Galaxy A51) lehnen Array-Konstruktoren wie vec2[12](...) im Shader ab
+    g.useProgram(this.main.p);g.uniform2fv(this.main.u('pd'),[-.33,-.84,.75,-.45,-.94,-.1,.34,.29,-.4,.35,.96,.2,-.2,-.2,.1,-.95,.5,.8,-.7,.65,-.05,.9,.3,-.25]);
+    this.qv=g.createVertexArray();
     const box=[],cone=(K,cap)=>{const C=[];for(let i=0;i<K;i++){const a=TAU*i/K,b=TAU*(i+1)/K,p=[Math.cos(a)/2,Math.sin(a)/2],q=[Math.cos(b)/2,Math.sin(b)/2];for(const[s,y]of[[p,-.5],[p,.5],[q,.5],[p,-.5],[q,.5],[q,-.5]])C.push(s[0],y,s[1],s[0]*2,0,s[1]*2,0);if(cap)C.push(0,.5,0,0,1,0,0,q[0],.5,q[1],0,1,0,0,p[0],.5,p[1],0,1,0,0)}return C};
     for(const[n,a,b]of[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[0,1,0],[1,0,0]]])for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])box.push(...n.map((q,k)=>(q+a[k]*i+b[k]*j)/2),...n,0);
     const ball=[];const bp=(i,j)=>{const a=TAU*i/14,b=Math.PI*j/9;return[Math.cos(a)*Math.sin(b),Math.cos(b),Math.sin(a)*Math.sin(b)]};for(let j=0;j<9;j++)for(let i=0;i<14;i++)for(const[a,b]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){const p=bp(i+a,j+b);ball.push(...p.map(x=>x/2),...p,0)}
