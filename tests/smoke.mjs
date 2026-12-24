@@ -119,6 +119,27 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.context().close();
 }
 
+// Tippen auf Android: Karte und aktives Feld bleiben sichtbar, danach ist alles wieder da
+{
+  const context = await browser.newContext({ viewport: { width: 384, height: 720 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'de-DE', userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-A515F) AppleWebKit/537.36 Chrome/136.0.0.0 Mobile Safari/537.36' });
+  const page = await context.newPage();
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#steps [data-s="3"]');
+  await page.click('#head');
+  await page.setViewportSize({ width: 384, height: 330 });
+  await page.waitForFunction(() => document.body.classList.contains('tippt'));
+  check('typing on Android keeps card and field visible', await page.evaluate(() => {
+    const card = document.querySelector('#c').getBoundingClientRect(), field = document.querySelector('#head').getBoundingClientRect();
+    return card.top >= 0 && card.height > 150 && field.top >= card.bottom && field.bottom <= innerHeight && !document.querySelector('.bar').offsetHeight;
+  }));
+  await page.screenshot({ path: `${shots}android-typing.png` });
+  await page.setViewportSize({ width: 384, height: 720 });
+  await page.waitForFunction(() => !document.body.classList.contains('tippt'));
+  check('layout returns after typing', await page.isVisible('.bar'));
+  await context.close();
+}
+
 // 5. Browser ohne 3D: verständliche Meldung statt leerer Karte
 {
   const context = await browser.newContext({ viewport: { width: 393, height: 739 }, locale: 'de-DE' });

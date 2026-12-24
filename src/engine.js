@@ -292,6 +292,8 @@ class Scene{
     const ms=g.createFramebuffer();this.trash.push(()=>g.deleteFramebuffer(ms));const s=Math.min(ns,g.getParameter(g.MAX_SAMPLES)),r=[rb(g.RGBA8,w,h,s),rb(g.RGBA8,w,h,s),rb(g.DEPTH_COMPONENT24,w,h,s)];g.bindFramebuffer(g.FRAMEBUFFER,ms);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,r[0]);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT1,g.RENDERBUFFER,r[1]);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,r[2]);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);
     const col=tex(w,h),emi=tex(w,h),hw=w>>1,hh=h>>1,rc=tex(hw,hh),re=tex(hw,hh),rd=rb(g.DEPTH_COMPONENT24,hw,hh),rf=fb(rc,re);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,rd);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);
     const B=(q)=>{const W=w/q|0,H=h/q|0,a=tex(W,H),b=tex(W,H);return{W,H,a,b,fa:fb(a),fb:fb(b)}};const df=tex(w,h);this.T={df,fd:fb(df),ms,col,emi,fc:fb(col),fe:fb(emi),rc,rf,hw,hh,b1:B(4),b2:B(10),bg:tex(w,h)}}
+  // Ist die Grafikkarte mit dem letzten Bild fertig? Sonst stauen sich Bilder, bis die Seite hängt
+  ready(){const g=this.g,f=this.fence;if(!f)return true;if(g.getSyncParameter(f,g.SYNC_STATUS)!=g.SIGNALED&&!g.isContextLost()&&performance.now()-this.fenceT<3000)return false;g.deleteSync(f);this.fence=null;return true}
   render(o){const{g,cv}=this,{w,h,th}=o;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}const eco=o.eco||0,old=this.T;this.targets(w,h,eco>1?2:4);const T=this.T;
     // Vorschau (eco): Schatten und Spiegelung im Wechsel erneuern statt in jedem Bild. Export (eco 0) zeichnet immer alles.
     const n=this.tick=(this.tick||0)+1,neu=!eco||T!=old||this.shKey!=o.kind+this.cn+o.mode,moves=o.b<1&&o.mode!=10,doSky=neu||n%16==1,doSun=neu||moves||n%2==1&&!doSky,doRe=neu||n%2==0;this.shKey=eco?o.kind+this.cn+o.mode:'';
@@ -309,7 +311,7 @@ class Scene{
     g.disable(g.DEPTH_TEST);g.bindVertexArray(this.qv);let src=T.emi;for(const[b,r]of[[T.b1,1.25],[T.b2,1.7]]){const p=this.blur;g.useProgram(p.p);g.viewport(0,0,b.W,b.H);g.bindFramebuffer(g.FRAMEBUFFER,b.fa);tx(p,'t',0,src);g.uniform2f(p.u('d'),r/b.W,0);g.drawArrays(g.TRIANGLES,0,3);g.bindFramebuffer(g.FRAMEBUFFER,b.fb);tx(p,'t',0,b.a);g.uniform2f(p.u('d'),0,r/b.H);g.drawArrays(g.TRIANGLES,0,3);src=b.b}
     if(o.dof){const p=this.dofp;g.useProgram(p.p);g.bindFramebuffer(g.FRAMEBUFFER,T.fd);g.viewport(0,0,w,h);tx(p,'c',0,T.col);tx(p,'e',1,T.emi);g.uniform1f(p.u('f'),o.dof.f);g.uniform1f(p.u('k'),o.dof.k);const R=o.dof.r||.02;g.uniform2f(p.u('r'),R,R*w/h);g.drawArrays(g.TRIANGLES,0,3)}
     if(this.bgKey!=o.bgKey||this.bgT!=T){g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,T.bg);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,g.RGBA,g.UNSIGNED_BYTE,o.bg());this.bgKey=o.bgKey;this.bgT=T}
-    const p=this.comp;g.useProgram(p.p);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);tx(p,'c',0,o.dof?T.df:T.col);tx(p,'b1',1,T.b1.b);tx(p,'b2',2,T.b2.b);tx(p,'bg',3,T.bg);g.drawArrays(g.TRIANGLES,0,3);return cv}
+    const p=this.comp;g.useProgram(p.p);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);tx(p,'c',0,o.dof?T.df:T.col);tx(p,'b1',1,T.b1.b);tx(p,'b2',2,T.b2.b);tx(p,'bg',3,T.bg);g.drawArrays(g.TRIANGLES,0,3);if(eco){if(this.fence)g.deleteSync(this.fence);this.fence=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);this.fenceT=performance.now();g.flush()}return cv}
 }
 
 /* ---------- GIF-Encoder: feste Palette, nur geänderte Pixel, LZW ---------- */
