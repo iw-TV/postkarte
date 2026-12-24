@@ -8,7 +8,7 @@ Make animated postcards for friends and family: pick a scene, add a name and you
 
 ![Three postcards: winter wonderland, how a robot sees Christmas, Christmas market in Trier](docs/preview.jpg)
 
-- 17 scenes: three views of Trier, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve, Lunar New Year and eight cities. Santa can fly over any of them.
+- 18 scenes: three views of Trier, the wine village Wehlen on the Moselle, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve, Lunar New Year and eight cities. Santa can fly over any of them.
 - English and German, for phone and desktop. Greetings in ten more languages, from French to Arabic, can take turns on the card.
 - One HTML file. No server, no account, no tracking. Texts, photos and signature stay in the browser.
 - 3D renderer (WebGL 2), GIF encoder, MP4 packer and music are written from scratch, without runtime dependencies.

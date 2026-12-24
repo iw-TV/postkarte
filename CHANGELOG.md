@@ -2,6 +2,12 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.3.0 (24 December 2026)
+
+### New
+
+- Scene "Wehlen on the Moselle": suspension bridge, church of St. Agatha, a steep vineyard with the lettering "Wehlener Sonnenuhr" and the white sundial.
+
 ## 1.2.0 (24 December 2026)
 
 ### New
