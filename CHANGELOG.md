@@ -2,6 +2,12 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.2.0 (24 December 2026)
+
+### New
+
+- Scene "Football stadium": a Christmas match under floodlights, with a crowd wave, a goal and confetti. If you pick the robots as guests, they play.
+
 ## 1.1.2 (24 December 2026)
 
 ### New
