@@ -2,6 +2,21 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.4.0 (24 December 2026)
+
+### New
+
+- Scene "OB truck": cut open so you can see vision control and gallery at work, with multiviewer, waveform, vectorscope and camera control panels in the desk. Outside, three cameras are lined up on colour bars.
+- Football stadium: a fan block with flares, smoke and waving flags, a sausage stand with a grill, and television cameras: main camera in the stand, a rotating camera at the halfway line and a stabilised camera on the touchline. All of them follow the ball.
+
+### Better
+
+- Wehlen: the vineyard is now a natural steep slope with plots, rows of vines, dry stone walls and a small hut.
+
+### Fixed
+
+- Back of the card: the place line no longer runs off the left edge on scenes without a place name.
+
 ## 1.3.0 (24 December 2026)
 
 ### New
