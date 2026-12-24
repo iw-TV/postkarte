@@ -1,0 +1,164 @@
+# Rebuild prompt: animated 3D holiday postcard
+
+Copy everything below into the AI coding assistant of your choice. It describes the result, the technique and the checks, so you can rebuild it and swap in your own city.
+
+## Your task
+
+Build one self-contained HTML file that turns a city landmark into an animated postcard and exports it as an endless GIF. No build step, no 3D library, no external requests. Everything on screen is drawn by code: WebGL2 for the scene, a 2D canvas for type and the back of the card.
+
+Work in this order and show me a screenshot after each step: 1. block model, 2. light and materials, 3. build animation, 4. card front and back, 5. GIF export, 6. form.
+
+## What the viewer sees (16 seconds, seamless loop)
+
+| Seconds | What happens |
+|---|---|
+| 0 to 0.9 | Finished front: landmark in front of the giant city name |
+| 0.9 to 1.7 | The building comes apart |
+| 1.7 to 5.2 | It assembles itself stone by stone, the tree is built last |
+| 5.2 to 6.3 | Windows, tree and market stalls light up at random |
+| 6.3 to 8.2 | Slow camera sway, snow |
+| 8.2 to 8.9 | The card flips in perspective |
+| 8.9 to 15.8 | Back: the message is written, then the signature is drawn stroke by stroke |
+| 15.8 to 16.5 | Flip back to the start |
+
+Format: portrait 600 x 750, so it is readable in a chat without opening it.
+
+## Scene
+
+- One unit is about one metre. The model stands on a round base plate, 47 across, top surface at y = 0. The camera looks at it from the front, +z points to the viewer.
+- Keep the landmark behind z = 8. In front of it: a decorated tree at (0, 11.9), height 14.6, and two market stalls at x = -9 and x = 9, z = 13.6.
+- Keep the total height under 40 so the city name stays readable behind it.
+
+### Block model
+
+Build every landmark from instances, not from one mesh. One instance is 12 floats:
+
+`position xyz, size xyz, yaw, roll, seed 0..1, material, order 0..1, taper`
+
+- `order` controls when the part arrives during the build animation. Use `height / total height * 0.86 + random * 0.14`.
+- `taper` shrinks the top of the part: 0 is a box or cylinder, 1 is a pyramid or cone.
+- Unit meshes: box, 40-sided cylinder, 5-sided cone without caps (needles), low-poly sphere.
+
+Write these helpers first, all landmarks are made from them:
+
+1. `wall(from, to, y, height, openings)`: rows of stones, every second row offset. For each row cut out the openings, then split what is left into stones about 1.5 long. An opening has centre, width, sill, springing height and a round or pointed arch. Add wedge stones along the arch and one glowing pane behind it.
+2. `line(from, to, y)`: cornice.
+3. `bar(a, b, thickness)`: a strut between two points. yaw = atan2(-dz, dx), roll = asin(dy / length).
+4. `block(x, z, w, d, h)`: tower block with a grid of randomly lit windows.
+
+### Landmark recipes
+
+| City | Recipe |
+|---|---|
+| Sydney | Christmas in summer, no snow: harbour water between grass and a beach. Opera House on a pink granite podium: shells as fans of ribs that start at one foot point and spread to the ridge, glass front inside. Harbour Bridge behind: two truss arches, hung deck, four granite pylons. Green and cream ferry, sailing boats, palms with light strings, parasols, surfboards, kangaroos |
+| Brisbane | Same summer setting. City Hall: long row of columns, gabled portico, copper dome, sandstone clock tower with stepped top. Story Bridge behind with its two peaks, big wheel on the right |
+| How a robot sees Christmas | Living room without a front: wooden floor, two walls, fireplace, tree, gifts, dog on a rug, family at a set table, a small mobile robot in the corner. Build effect: the scene first exists only as laser dots, near to far. Then thin corner frames with sober labels appear (tree 0.98, fireplace 0.97, dinner 0.96, dog 0.93, family 1.00), the dots grow together into the real, warmly lit room. Only the family frame stays |
+| Winter wonderland | Faceted mountain range from a height field with ridges, snow by slope, log cabin with smoke, frozen lake with skaters, snowman, sleigh with two reindeer |
+| New Year's Eve | The winter village at night with fireworks: rocket, sphere of sparks on a golden-angle spiral, sparks sink and fade. Big word dimmed so the sparks stand out |
+| Lunar New Year | Gate with three passages, red columns, curved green glazed roofs, pagoda, plum blossom, strings of lanterns, a goat for 2027 |
+| No city | Small winter village: eight gabled houses in an arc, a chapel with a clock and a pointed roof in the middle. The big word behind it is free text, for example HAPPY HOLIDAYS |
+| Munich | Frauenkirche: two brick towers 5.3 wide and 29 high in four storeys, round copper domes made of a sphere, a lantern and a gold ball, gabled front between them, long nave with a steep tiled roof |
+| London | Elizabeth Tower: 7 wide, four storeys of narrow pointed windows, wider clock storey with a clock face on each side, belfry, two-stage slate roof. Low wing with buttresses and pinnacles to the right |
+| Paris | Eiffel Tower: half-width at height h is 10.4 * (1 - h/36)^2.15 + 0.55. Four legs of four chords each, X bracing on every side, two platforms, arches between the legs |
+| Beirut | Traditional house with a triple arch on each upper floor, balconies, red hipped roof. Pigeon Rocks behind it as a distance-field mesh. Use a cedar with flat layers as the tree |
+| New York | Brooklyn Bridge tower with two pointed arches, deck and cables running into the distance, tower blocks on both sides |
+| San Francisco | Golden Gate Bridge from the side: two stepped towers, parabolic main cables, hangers, truss deck |
+| Trier | Porta Nigra: two towers with rounded fronts, three and four storeys, two gateways, rows of arched windows with half columns |
+| Trier Christmas market, cathedral | West front of the cathedral: two square towers 6.6 wide, the left one 21 high with a broad pyramid roof, the right one one storey higher with a clock and a slim spire. Round stair turrets with cone roofs at the outer corners, a round apse between the towers. In front: six wooden stalls in an arc, a Christmas pyramid with three rotating tiers, strings of lights, a smaller tree moved to the side so the apse stays visible |
+| Trier Christmas market, Hauptmarkt | Tower of St. Gangolf at the back left: cream plaster, ochre corner stones, four corner turrets, slim slate spire. A row of narrow gabled houses, two of them half-timbered. Steipe right of the middle: white, open pointed arcade, three storeys of paired windows, battlements with red caps, very steep hipped roof with dormers. Two houses with curved baroque gables next to it. In front: octagonal mulled wine pavilion with a lantern on the roof and light strings on every ridge, St. Peter's fountain, market cross, four stalls |
+
+Guest for every motif: Santa in a sleigh with four reindeer on an elliptical path. Check the path against all building parts and widen or raise it until nothing collides.
+
+For your own city: name three features that everyone recognises, build those, leave the rest out.
+
+### Tree, animals, vehicles
+
+- Fir: 25 to 30 whorls. Each needle bundle is one slim cone, tilted down, length and droop randomised, darker inside, every eighth with snow. Lights run up in a spiral.
+- Organic shapes: write a signed distance function from capsules and ellipsoids joined with a smooth minimum, then turn it into a mesh with surface nets on a grid of about 0.09. Bake four or eight poses for movement.
+
+## Rendering
+
+Passes per frame:
+
+1. Sun shadow map, 2048, orthographic, 12-tap rotated Poisson blur.
+2. Sky shadow map from straight above, 1024, very wide blur. This gives soft ambient shadow in niches and under arches.
+3. Mirrored scene at half size (flip y, drop everything below the ground) for reflections.
+4. Main pass into a multisampled target with two outputs: colour and glow.
+5. Glow: blur at one quarter and one tenth of the size, add with a screen blend.
+6. Composite over the background picture that already contains the city name.
+
+Light: blue hour. Cool key light about 0.8, blue ambient times the sky shadow, five warm point lights (tree, two stalls, two gates), warm window light that fades with height. Tone-map with an ACES curve, then gamma 2.2.
+
+Materials are procedural with 3D value noise: stone with dark weathering and joints, snow on every upward surface, wet paving that mixes in the blurred mirror image by viewing angle, brick, copper, slate, painted steel, wood.
+
+## Build effects
+
+All of them run in the vertex shader from one number, progress 0..1. Per part: `k = clamp((progress * 1.4 - order) / 0.4)`, eased with `1 - (1 - k)^3`.
+
+- Rain: parts fall from above with a tumble
+- Vortex: parts spiral in
+- Weave: rows slide in from left and right
+- Burst: parts fly back from an explosion
+- Scan: a wave from a point reveals the building as dots, then as a solid
+- Blueprint: only edges, then solid from the bottom up
+- Exploded view: storeys float apart and settle
+
+## Card
+
+- Front: thin white border, headline, giant condensed city name behind the landmark, caption with the name of the landmark in the lower border.
+- Back: like a real postcard. Place and date at the top, message on the left with greeting, body, closing and signature, a vertical line, stamp at the top right with a postmark, four address lines below. The font size adapts to the length of the text.
+- Signature: record pointer strokes as [x, y, time]. Draw with quadratic curves, faster strokes thinner. Never smooth away the character.
+- Derive a seed from the names, so every card has its own camera angle, light and snow.
+
+## GIF export
+
+1. Render 12.5 frames per second at 600 x 750.
+2. Palette from sample frames: the 48 most frequent colours plus median cut, 255 in total, one index for transparent.
+3. Add a small ordered 8 x 8 dither before mapping. It hides banding and compresses better than noise.
+4. Store only the changed rectangle. Pixels whose colour barely changed stay transparent.
+5. LZW with a tolerance: if the exact colour does not continue a known sequence, try the nearest palette colours.
+
+Target: under 10 MB. Export has to be cancellable and show progress.
+
+## Form
+
+City, language, build effect, guests, background colour, names, message, address, stamp, signature. Save entries only in the browser. Uploaded pictures never leave the device.
+
+## Check before you call it done
+
+- The loop has no visible jump.
+- No figure or vehicle passes through a wall, the tree or a stall. Test it in code with rotated rectangles.
+- Accents, umlauts and Arabic text are not cut off.
+- Works at 360 pixels width without sideways scrolling, with touch and with the keyboard.
+- Respects reduced motion.
+- No external requests, no tracking.
+
+## Rights
+
+Use fonts under a free licence and ship the licence text. Only show landmarks as your own stylised models. Check the rules for the place you pick: some modern buildings, light installations and logos are protected.
+
+### Sharing (one button, three formats)
+
+One main button "Share" opens a dialog with three large choices: moving card (GIF), video (MP4), still picture (PNG). Then progress bar with cancel, then a preview with "Share" (Web Share API with files, on touch devices) and "Save".
+
+MP4 without a library: draw each frame to a 1080 x 1350 canvas, 25 fps, encode with the browser's WebCodecs `VideoEncoder` (H.264, `avc: {format: 'avc'}`, a key frame every 50 frames, wait while `encodeQueueSize` is above 4). Keep the `description` of the first decoder config as `avcC`, then write the boxes yourself: ftyp, moov (mvhd, tkhd, mdhd, hdlr, vmhd, dref, stsd with avc1, stts, ctts if frames are reordered, stss, stsc, stsz, stco), mdat. Offer MP4 only if `VideoEncoder.isConfigSupported` says yes.
+
+### Accessibility
+
+Text at 17 to 18 px, controls at least 48 px high, visible focus, labels in plain words, icons always with text, state never by colour alone, reduced motion respected.
+
+### Build effects
+
+Five are enough: laser dots, stardust (a front rises from the ground, golden sparks at its edge), lights come on (the finished model stands in the dark and windows and lamps light up one after another), blueprint, floor by floor.
+
+### Music
+
+A short music box waltz of my own: 8 bars in 3/4, exactly as long as the card loop (16.5 s). Rendered with `OfflineAudioContext`: music box from four sine partials with their own decay, soft plucked chords, triangle bass, quiet filtered pad, sleigh bells from band-passed noise, reverb from decaying noise. Render the last two bars once before the loop and cut them off, so tails run into the beginning. Off by default while building. In the MP4: `AudioEncoder` with AAC (`mp4a.40.2`), second track with `mp4a` and `esds`. If the browser cannot encode AAC, save the video without sound and say so.
+
+### Photo on the stamp
+
+After picking a photo, open a crop dialog: fixed frame in the stamp's ratio 88:106, drag to move, pinch or slider to zoom from 1 to 5, live preview of the finished stamp, buttons Cancel, Other photo, Use this crop. The photo never leaves the browser.
+
+### Typesetting on the back
+
+Handwriting needs air: line height about 1.0 em, paragraph gap half a line, text at 41 px and smaller only if the message is long, margins of 32 px on the left and 26 px before the divider. Choose line breaks per paragraph with dynamic programming: smallest sum of squared gaps on the right, no single word in the last line, no article, conjunction, preposition or number at the end of a line.

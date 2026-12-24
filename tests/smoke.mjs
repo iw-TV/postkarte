@@ -1,0 +1,100 @@
+// Öffnet die fertige Seite in einem echten Browser und prüft, was Besucher brauchen.
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const page_ = new URL('../dist/index.html', import.meta.url).href;
+const shots = fileURLToPath(new URL('../test-results/', import.meta.url));
+mkdirSync(shots, { recursive: true });
+const failed = [];
+const check = (name, ok, info = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? '  ' + info : ''}`); if (!ok) failed.push(name); };
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || undefined,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+const open = async (width, height, locale = 'en-US') => {
+  const context = await browser.newContext({ viewport: { width, height }, locale, reducedMotion: 'reduce', acceptDownloads: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(180000);
+  page.on('pageerror', e => check('no script error', false, e.message));
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  return page;
+};
+
+// 1. Jedes Motiv wird gezeichnet
+{
+  const page = await open(1280, 800);
+  const scenes = await page.$$eval('#city option', a => a.map(o => o.value));
+  check('scenes available', scenes.length >= 14, String(scenes.length));
+  for (const scene of scenes) {
+    const colours = await page.evaluate(s => {
+      const e = document.querySelector('#city'); e.value = s; e.dispatchEvent(new Event('change'));
+      const c = document.createElement('canvas'); c.width = 600; c.height = 750; const x = c.getContext('2d');
+      pc.card.size(1); pc.card.frame(x, { ...pcstate(), R: 1 }, 0.4);
+      const d = x.getImageData(40, 300, 520, 360).data, set = new Set();
+      for (let i = 0; i < d.length; i += 16) set.add((d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4);
+      return set.size;
+    }, scene);
+    check(`scene ${scene}`, colours > 60, `${colours} colours`);
+  }
+  await page.context().close();
+}
+
+// 2. Nichts ragt aus dem Bild oder liegt unter der Leiste
+for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de', 393, 690, 'de-DE'], ['android', 360, 740, 'de-DE'], ['large', 430, 820, 'en-US'], ['desktop', 1280, 800, 'de-DE']]) {
+  const page = await open(w, h, locale);
+  await page.selectOption('#city', 'haupt');
+  for (const step of [1, 2, 3]) {
+    await page.click(`#steps [data-s="${step}"]`);
+    await page.waitForTimeout(400);
+    const bad = await page.evaluate(() => {
+      const bar = document.querySelector('.bar:not([hidden])').getBoundingClientRect();
+      const out = [...document.querySelectorAll('#f button,#f select,#f input[type=text],#f textarea,#st label')].filter(e => e.offsetParent)
+        .filter(e => { const q = e.getBoundingClientRect(); return q.bottom > bar.top + 1 || q.right > innerWidth + 1; }).map(e => e.id || e.textContent);
+      if (document.documentElement.scrollWidth > innerWidth) out.push('page too wide');
+      return out;
+    });
+    check(`layout ${name} step ${step}`, bad.length === 0, bad.join(', '));
+    await page.screenshot({ path: `${shots}${name}-${step}.png` });
+  }
+  await page.context().close();
+}
+
+// 3. Hilfe: vier Themen, nichts zu breit, Datenschutz passt zum Ort der Seite
+{
+  const page = await open(360, 740, 'de-DE');
+  check('starts with Hauptmarkt and calm lights', await page.evaluate(() => pc.S.city === 'haupt' && pc.S.mode === 10));
+  await page.click('#hb');
+  for (const n of [1, 2, 3, 4]) {
+    await page.click(`#ht button:nth-child(${n})`);
+    check(`help topic ${n}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#ht button')].every(b => b.scrollWidth <= b.clientWidth + 1)));
+  }
+  const legal = await page.textContent('#leg');
+  check('privacy names GitHub, not claude.ai', legal.includes('GitHub Pages') && !legal.includes('claude.ai'));
+  await page.context().close();
+}
+
+// 4. Sprache, Untertitel, Bild speichern, Musik
+{
+  const page = await open(393, 739);
+  await page.selectOption('#city', 'robot');
+  const text = () => page.evaluate(() => { const s = pcstate(); return [s.lang, s.head, s.cap]; });
+  check('card in English', (await text()).join('|') === 'en|How a robot sees|Merry Christmas!', (await text()).join('|'));
+  await page.click('#ui [data-u=de]');
+  check('card follows to German', (await text())[0] === 'de', (await text()).join('|'));
+  await page.click('#steps [data-s="3"]');
+  await page.fill('#cap', 'Eigener Untertitel');
+  check('caption can be edited', (await text())[2] === 'Eigener Untertitel');
+  await page.click('#gif');
+  await page.click('#oP');
+  await page.waitForSelector('#done:not([hidden])');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#sv')]);
+  check('PNG can be saved', file.suggestedFilename().endsWith('.png'), file.suggestedFilename());
+  await page.context().close();
+}
+
+await browser.close();
+if (failed.length) { console.error(`\n${failed.length} check(s) failed`); process.exit(1); }
+console.log('\nAll checks passed');
