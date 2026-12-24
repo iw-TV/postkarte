@@ -2,6 +2,16 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.5.0 (24 December 2026)
+
+### New
+
+- Three cities: Tokyo with Tokyo Tower, Kaminarimon Gate and a pagoda, Shanghai with the Oriental Pearl Tower and boats on the Huangpu, Beijing with the Temple of Heaven.
+
+### Better
+
+- Wehlen has fewer buildings in front of the river, so the bridge and the vineyard are easier to see.
+
 ## 1.4.0 (24 December 2026)
 
 ### New
