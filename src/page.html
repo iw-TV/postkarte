@@ -5,7 +5,7 @@
 <style>/*FONTS*/
 :root{color-scheme:light dark;--bg:light-dark(#E9EEEA,#1C1417);--pan:light-dark(#FAFAF7,#2A1F23);--ink:light-dark(#26262A,#F3ECEE);--mut:light-dark(#586159,#B9AEB1);--ln:light-dark(#BAC7BD,#54434A);--acc:light-dark(#93324C,#E890A8);--on:light-dark(#fff,#2A0F1B)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{height:100%}
+*{box-sizing:border-box;min-width:0}html{height:100%}html:has(body[data-view=build]){overscroll-behavior:none}body[data-view=build]{overscroll-behavior:none}
 body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:18px/1.45 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}a{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

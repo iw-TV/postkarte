@@ -4,6 +4,10 @@ All notable changes to the postcard builder. Newest version first.
 
 ## 1.1.2 (24 December 2026)
 
+### New
+
+- Swipe left or right to change between Picture, Text and Extras, and between the help topics. On the card itself, swiping still turns the model.
+
 ### Improved
 
 - Typing on Android: while the keyboard is open, only the card and the active field are shown, so you see the card change as you type.
@@ -12,6 +16,7 @@ All notable changes to the postcard builder. Newest version first.
 
 - The page could stop responding on slower Android phones because pictures piled up. It now waits until the graphics chip has finished the last one and pauses when the card is not visible.
 - The page recovers by itself if the phone takes the graphics memory away.
+- On iPhones the card flickered white while pulling the page. The page can no longer be pulled down, and the card stays visible.
 - The label next to the stamp photo no longer covers the picture.
 
 ## 1.1.1 (24 December 2026)

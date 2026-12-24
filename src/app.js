@@ -58,7 +58,8 @@ function paint(now){if(!fein&&(!sicht||tippt&&now-last<80||card&&!card.s.ready()
   const st=state(),s=(now-t0)/1000;[st.R,st.eco]=fein?[2,0]:STUFEN[stufe];if(film>=0){film+=dt;if(film>=DUR){film=-1;ang=want=0;born=now-1e5;playL()}else{card.frame(ctx,st,film);return}}
   ang+=(want-ang)*Math.min(1,dt*7);if(Math.abs(want-ang)<.004)ang=want;const b=calm?1:clamp((now-born)/3600),t=calm?.3:(s/DUR)%1,cs=Math.cos(ang);
   card.compose(ctx,ang,st,cs>=0?card.front(st,{b,t,az:az+(calm?0:Math.sin(s*.5)*.12),el,lit:st.mode==10?smooth(.1,1,b):smooth(.85,1,b),gr:calm?[greets(st).at(S.more=='all'?0:-1),1]:greetLive(st,(now-greet0)/1000)}):null,cs<0?card.back(st,1):null)}
-function resize(){if(busy)return;const k=devicePixelRatio>1||$('c').clientWidth>620?2:1;card.size(k);$('c').width=W*k;$('c').height=H*k}
+function resize(){if(busy)return;const k=devicePixelRatio>1||$('c').clientWidth>620?2:1;if(card.k==k&&$('c').width==W*k)return; // Breite setzen löscht das Bild: nur, wenn sie sich wirklich ändert (Safari meldet beim Ziehen laufend „resize“)
+  card.size(k);$('c').width=W*k;$('c').height=H*k;last=0;paint(performance.now())}
 const again=()=>{born=performance.now();side(0)},slug=()=>['Postcard',/trier|market|haupt/.test(S.city)?'Trier':'',CN[S.city][0],cur('an')].filter(Boolean).join('_').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_').replace(/_+$/,'');
 const pane=n=>{for(const k of['pick','work','done'])$(k).hidden=k!=n;$('dh').textContent=tr()[{pick:'shH',work:'wH',done:'okH'}[n]]};
 // Dürfen Dateien direkt gespeichert oder an Apps übergeben werden?
@@ -97,7 +98,15 @@ function tippen(){const android=/Android/i.test(navigator.userAgent),v=window.vi
   $('ok').onpointerdown=e=>e.preventDefault();$('ok').onclick=()=>document.activeElement.blur()&&0||setz(false)}
 // Handy hat der Seite die Grafik entzogen: neu aufbauen, sparsamer
 const neuAufbau=()=>card.s.cv.addEventListener('webglcontextlost',()=>{sicht=false;setTimeout(()=>{try{card=new Card(new Scene());stufe=STUFEN.length-1;resize();neuAufbau();window.pc.card=card;sicht=true;wach()}catch(x){console.error(x);location.reload()}},900)},{once:true});
-function events(){signing();const re=()=>{keep();marks()};
+// Wischen wechselt die Reiter: in den Feldern die Schritte, in der Hilfe die Themen. Auf der Karte dreht Wischen weiter das Modell
+function wischen(){let s=null;const frei=e=>!e.closest('canvas,input[type=range],dialog')&&!(e.matches('input,textarea')&&e==document.activeElement);
+  const reiter=el=>el.closest('#f')?$('steps'):el.closest('#legal')?$('ht'):null;
+  addEventListener('touchstart',e=>{const t=e.touches[0];s=e.touches.length==1&&frei(e.target)&&reiter(e.target)&&t.clientX>20&&t.clientX<innerWidth-20&&!document.querySelector('dialog[open]')?{x:t.clientX,y:t.clientY,z:e.timeStamp,r:reiter(e.target)}:null},{passive:true});
+  addEventListener('touchend',e=>{if(!s)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,b=[...s.r.children],i=b.findIndex(q=>q.getAttribute('aria-pressed')=='true')+(dx<0?1:-1);if(Math.abs(dx)>56&&Math.abs(dx)>1.7*Math.abs(dy)&&e.timeStamp-s.z<800&&b[i])b[i].click();s=null},{passive:true});
+  addEventListener('touchcancel',()=>s=null,{passive:true});
+  // Die Seite selbst nicht herunterziehen lassen, sie passt immer ganz auf den Bildschirm
+  document.addEventListener('touchmove',e=>{if(document.body.dataset.view!='build'||innerWidth>=900||!e.cancelable||e.touches.length>1||e.target.closest('dialog'))return;const f=$('f'),t=e.target.closest('textarea'),lang=q=>q&&q.scrollHeight>q.clientHeight+1;if(!(lang(t)||f.contains(e.target)&&lang(f)))e.preventDefault()},{passive:false})}
+function events(){signing();wischen();const re=()=>{keep();marks()};
   $('ui').onclick=e=>{const u=e.target.dataset.u;if(u){S.ui=u;S.lang='';text();fill();stamps();side(want);sigView();keep()}};$('hb').onclick=()=>{location.hash='legal';view('legal')};$('nav').onclick=e=>{const v=e.target.dataset.v;if(v){if(v=='build')history.replaceState(null,'','#build');location.hash=v;view(v)}};addEventListener('hashchange',()=>view(location.hash.slice(1)));
   $('city').onchange=e=>{const v=e.target.value;if(v=='robot')S.mode=8;else if(S.city=='robot'&&S.mode==8)S.mode=10;$('mode').value=S.mode;S.city=v;cols();fill();stamps();again();re()};$('word').addEventListener('input',e=>{S.word=e.target.value;side(0);re()});$('word').addEventListener('focus',()=>side(0));$('mode').onchange=e=>{S.mode=+e.target.value;again();re()};$('more').onchange=e=>{S.more=e.target.value;greet0=performance.now()-1500;side(0);re()};$('guest').onchange=e=>{S.guest=e.target.value;side(0);re()};$('lang').onclick=e=>{const g=e.target.dataset.g;if(g){S.lang=g;fill();sigView();keep()}};
   $('cols').onclick=e=>{const c=e.target.dataset.c;if(c!==undefined){S.bg=c;stamps();side(0);re()}};
