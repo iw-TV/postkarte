@@ -1,6 +1,6 @@
 // Öffnet die fertige Seite in einem echten Browser und prüft, was Besucher brauchen.
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const page_ = new URL('../dist/index.html', import.meta.url).href;
@@ -13,11 +13,19 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
-const open = async (width, height, locale = 'en-US') => {
+// flat: Bedienung prüfen, ohne die 3D-Szene zu rechnen. Ohne Grafikkarte dauert ein Bild auf dem Prüfserver sonst viele Sekunden.
+const open = async (width, height, locale = 'en-US', flat = true) => {
   const context = await browser.newContext({ viewport: { width, height }, locale, reducedMotion: 'reduce', acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(180000);
   page.on('pageerror', e => check('no script error', false, e.message));
+  if (flat) await page.addInitScript(() => {
+    let value;
+    Object.defineProperty(window, 'pc', { get: () => value, set: v => {
+      const c = document.createElement('canvas'); c.width = c.height = 8;
+      v.card.s.render = () => c; v.card.s.VP = new Float32Array(16).fill(1); value = v;
+    } });
+  });
   await page.goto(page_);
   await page.waitForFunction(() => !!window.pc);
   return page;
@@ -25,19 +33,21 @@ const open = async (width, height, locale = 'en-US') => {
 
 // 1. Jedes Motiv wird gezeichnet
 {
-  const page = await open(1280, 800);
+  const page = await open(1280, 800, 'en-US', false);
+  await page.evaluate(() => { document.querySelector('[data-v=legal]').click(); });
   const scenes = await page.$$eval('#city option', a => a.map(o => o.value));
   check('scenes available', scenes.length >= 14, String(scenes.length));
   for (const scene of scenes) {
-    const colours = await page.evaluate(s => {
+    const [colours, picture] = await page.evaluate(s => {
       const e = document.querySelector('#city'); e.value = s; e.dispatchEvent(new Event('change'));
       const c = document.createElement('canvas'); c.width = 600; c.height = 750; const x = c.getContext('2d');
       pc.card.size(1); pc.card.frame(x, { ...pcstate(), R: 1 }, 0.4);
       const d = x.getImageData(40, 300, 520, 360).data, set = new Set();
       for (let i = 0; i < d.length; i += 16) set.add((d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4);
-      return set.size;
+      return [set.size, c.toDataURL('image/jpeg', .85)];
     }, scene);
     check(`scene ${scene}`, colours > 60, `${colours} colours`);
+    writeFileSync(`${shots}scene-${scene}.jpg`, Buffer.from(picture.split(',')[1], 'base64'));
   }
   await page.context().close();
 }
@@ -87,6 +97,7 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.click('#steps [data-s="3"]');
   await page.fill('#cap', 'Eigener Untertitel');
   check('caption can be edited', (await text())[2] === 'Eigener Untertitel');
+  await page.evaluate(() => { delete pc.card.s.render; }); // ab hier wieder echtes Bild
   await page.click('#gif');
   await page.click('#oP');
   await page.waitForSelector('#done:not([hidden])');
