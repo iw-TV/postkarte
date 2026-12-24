@@ -8,6 +8,10 @@ All notable changes to the postcard builder. Newest version first.
 
 - Typing on the iPhone: as on Android, only the card and the field you are typing in stay on screen. Before, Safari pushed the page up and cut off both.
 
+### Fixed
+
+- Music on the iPhone: the speaker button now plays sound even when the phone is set to silent.
+
 ## 1.5.0 (24 December 2026)
 
 ### New

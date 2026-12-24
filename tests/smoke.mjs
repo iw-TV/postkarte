@@ -120,6 +120,20 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.context().close();
 }
 
+// Musik trotz Stummschalter: Der Lautsprecherknopf meldet Safari eine Wiedergabe an
+{
+  const page = await browser.newPage();
+  await page.addInitScript(flatScene);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }));
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#mu');
+  const on = await page.evaluate(() => navigator.audioSession.type);
+  await page.click('#mu');
+  check('speaker button asks for playback, even on silent', on === 'playback' && await page.evaluate(() => navigator.audioSession.type) === 'auto');
+  await page.close();
+}
+
 // Tippen auf dem iPhone: Safari meldet die Tastatur nur über visualViewport und schiebt die Seite hoch
 {
   const context = await browser.newContext({ viewport: { width: 393, height: 745 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'de-DE', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1' });
