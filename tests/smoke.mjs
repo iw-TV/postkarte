@@ -13,19 +13,20 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
+const flatScene = () => {
+  let value;
+  Object.defineProperty(window, 'pc', { get: () => value, set: v => {
+    const c = document.createElement('canvas'); c.width = c.height = 8;
+    v.card.s.render = () => c; v.card.s.VP = new Float32Array(16).fill(1); value = v;
+  } });
+};
 // flat: Bedienung prüfen, ohne die 3D-Szene zu rechnen. Ohne Grafikkarte dauert ein Bild auf dem Prüfserver sonst viele Sekunden.
 const open = async (width, height, locale = 'en-US', flat = true) => {
   const context = await browser.newContext({ viewport: { width, height }, locale, reducedMotion: 'reduce', acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(180000);
   page.on('pageerror', e => check('no script error', false, e.message));
-  if (flat) await page.addInitScript(() => {
-    let value;
-    Object.defineProperty(window, 'pc', { get: () => value, set: v => {
-      const c = document.createElement('canvas'); c.width = c.height = 8;
-      v.card.s.render = () => c; v.card.s.VP = new Float32Array(16).fill(1); value = v;
-    } });
-  });
+  if (flat) await page.addInitScript(flatScene);
   await page.goto(page_);
   await page.waitForFunction(() => !!window.pc);
   return page;
@@ -117,6 +118,44 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.selectOption('#city', 'newyear');
   check('New Year greeting', await page.evaluate(() => pc.greetAt(pcstate(), 5)[0]) === 'سنة جديدة سعيدة');
   await page.context().close();
+}
+
+// Tippen auf Android: Karte und aktives Feld bleiben sichtbar, danach ist alles wieder da
+{
+  const context = await browser.newContext({ viewport: { width: 384, height: 720 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'de-DE', userAgent: 'Mozilla/5.0 (Linux; Android 13; SM-A515F) AppleWebKit/537.36 Chrome/136.0.0.0 Mobile Safari/537.36' });
+  const page = await context.newPage();
+  await page.addInitScript(flatScene);
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#steps [data-s="3"]');
+  await page.click('#head');
+  await page.setViewportSize({ width: 384, height: 330 });
+  await page.waitForFunction(() => document.body.classList.contains('tippt'));
+  await page.waitForFunction(() => {
+    const card = document.querySelector('#c').getBoundingClientRect(), field = document.querySelector('#head').getBoundingClientRect();
+    return card.top >= 0 && card.height > 150 && field.top >= card.bottom && field.bottom <= innerHeight && !document.querySelector('.bar').offsetHeight;
+  }, null, { timeout: 60000 }).then(() => check('typing on Android keeps card and field visible', true), () => check('typing on Android keeps card and field visible', false));
+  await page.screenshot({ path: `${shots}android-typing.png` });
+  await page.setViewportSize({ width: 384, height: 720 });
+  await page.waitForFunction(() => !document.body.classList.contains('tippt'));
+  check('layout returns after typing', await page.isVisible('.bar'));
+  // Wischen wechselt die Reiter, nicht aber auf der Karte
+  const touch = await context.newCDPSession(page);
+  const swipe = async (x0, x1, y) => {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+    for (let i = 1; i < 5; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 4, y }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(300);
+    return page.evaluate(() => document.querySelector('#steps [aria-pressed=true]').dataset.s);
+  };
+  const y = await page.evaluate(() => document.querySelector('#f').getBoundingClientRect().bottom - 30);
+  check('swipe changes tabs', await swipe(120, 300, y) === '2' && await swipe(300, 120, y) === '3' && await swipe(120, 300, 120) === '3');
+  // Safari meldet beim Ziehen laufend „resize“: Die Karte darf dabei nicht leer werden
+  check('no flicker on resize events', await page.evaluate(() => {
+    const c = document.querySelector('#c'), w = c.getContext('2d'); w.fillStyle = '#123456'; w.fillRect(0, 0, 4, 4);
+    dispatchEvent(new Event('resize')); return w.getImageData(1, 1, 1, 1).data[3] === 255;
+  }));
+  await context.close();
 }
 
 // 5. Browser ohne 3D: verständliche Meldung statt leerer Karte
