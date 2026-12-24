@@ -3,7 +3,7 @@ const HOST=!window.claude&&/^https/.test(location.protocol)?' · '+(location.hos
 /* ---------- Karte: Vorderseite, Rückseite, Endlosschleife ---------- */
 const N=n=>n.toLocaleString('de-DE');
 // Eine Karte je Stadt; Farben und Schrift sind Teil der Stadt
-const KINDS=Object.fromEntries(Object.entries(CITY).map(([k,c])=>[k,{az:k=='london'||k=='newyork'?.3:-.3,el:.25,sun:k=='london'||k=='newyork'?.95:-1,mode:0,th:{bg:c.bg,big:'#F2ECE0',ink:'#F2ECE0',acc:'#C9405C',tree:c.tree,fol:c.tree=='cedar'?'#3F7050':'#3E6E4C',fur:'#8F6A4C',ramp:['#1F1C20','#4A4348','#857B80','#BDB4B6'],snow:['#F6F3EE','#C9CDD3'],glow:'#F3C277'},de:{an:'',wer:'',line:c.cap.de},en:{an:'',wer:'',line:c.cap.en}}]));
+const KINDS=Object.fromEntries(Object.entries(CITY).map(([k,c])=>[k,{az:k=='london'||k=='newyork'?.3:-.3,el:c.el||.25,sun:k=='london'||k=='newyork'?.95:-1,mode:0,th:{bg:c.bg,big:'#F2ECE0',ink:'#F2ECE0',acc:'#C9405C',tree:c.tree,fol:c.tree=='cedar'?'#3F7050':'#3E6E4C',fur:'#8F6A4C',ramp:['#1F1C20','#4A4348','#857B80','#BDB4B6'],snow:['#F6F3EE','#C9CDD3'],glow:'#F3C277'},de:{an:'',wer:'',line:c.cap.de},en:{an:'',wer:'',line:c.cap.en}}]));
 // [eine Person|mehrere] auflösen
 const num=(q,pl)=>q.replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g,(m,a,b)=>pl?b:a);
 const today=()=>{const d=new Date,p=x=>String(x).padStart(2,'0');return`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`};
