@@ -7,6 +7,8 @@ const page_ = new URL('../dist/index.html', import.meta.url).href;
 const shots = fileURLToPath(new URL('../test-results/', import.meta.url));
 mkdirSync(shots, { recursive: true });
 const failed = [];
+// Bildschirmfotos sind nur zum Nachsehen da. Auf langsamen Rechnern dauern sie manchmal zu lange; das darf nichts blockieren
+const shot = (page, path) => page.screenshot({ path, timeout: 90000 }).catch(e => console.log(`note screenshot skipped ${path.split('/').pop()}: ${e.name}`));
 const check = (name, ok, info = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? '  ' + info : ''}`); if (!ok) failed.push(name); };
 
 const browser = await chromium.launch({
@@ -68,7 +70,7 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
       return out;
     });
     check(`layout ${name} step ${step}`, bad.length === 0, bad.join(', '));
-    await page.screenshot({ path: `${shots}${name}-${step}.png` });
+    await shot(page, `${shots}${name}-${step}.png`);
   }
   await page.context().close();
 }
@@ -158,7 +160,7 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
       return card.top >= o && card.height > 150 && field.top >= card.bottom && field.bottom <= o + l && !document.querySelector('.bar').offsetHeight;
     }, [id, offset, limit], { timeout: 20000 }).then(() => true, () => false);
     check(`typing on iPhone keeps card and field visible (${id}, ${height}/${offset})`, early && fits);
-    if (id == 'cap') await page.screenshot({ path: `${shots}iphone-typing.png` });
+    if (id == 'cap') await shot(page, `${shots}iphone-typing.png`);
     await page.evaluate(() => { document.activeElement.blur(); keyboard(745, 0); });
     await page.waitForFunction(() => !document.body.classList.contains('tippt'));
   }
@@ -181,7 +183,7 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
     const card = document.querySelector('#c').getBoundingClientRect(), field = document.querySelector('#head').getBoundingClientRect();
     return card.top >= 0 && card.height > 150 && field.top >= card.bottom && field.bottom <= innerHeight && !document.querySelector('.bar').offsetHeight;
   }, null, { timeout: 60000 }).then(() => check('typing on Android keeps card and field visible', true), () => check('typing on Android keeps card and field visible', false));
-  await page.screenshot({ path: `${shots}android-typing.png` });
+  await shot(page, `${shots}android-typing.png`);
   await page.setViewportSize({ width: 384, height: 720 });
   await page.waitForFunction(() => !document.body.classList.contains('tippt'));
   check('layout returns after typing', await page.isVisible('.bar'));
@@ -215,7 +217,7 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.goto(page_);
   await page.waitForSelector('.nogl');
   check('message without 3D is visible', await page.isVisible('.nogl') && !(await page.isVisible('.bar')));
-  await page.screenshot({ path: `${shots}no-3d.png` });
+  await shot(page, `${shots}no-3d.png`);
   await page.click('#ui [data-u=en]');
   await page.click('#hb');
   check('help still works without 3D', (await page.textContent('#leg')).length > 100);
