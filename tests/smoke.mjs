@@ -106,6 +106,24 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.context().close();
 }
 
+// 5. Browser ohne 3D: verständliche Meldung statt leerer Karte
+{
+  const context = await browser.newContext({ viewport: { width: 393, height: 739 }, locale: 'de-DE' });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === 'webgl2' ? null : get.call(this, type, ...rest); };
+  });
+  await page.goto(page_);
+  await page.waitForSelector('.nogl');
+  check('message without 3D is visible', await page.isVisible('.nogl') && !(await page.isVisible('.bar')));
+  await page.screenshot({ path: `${shots}no-3d.png` });
+  await page.click('#ui [data-u=en]');
+  await page.click('#hb');
+  check('help still works without 3D', (await page.textContent('#leg')).length > 100);
+  await context.close();
+}
+
 await browser.close();
 if (failed.length) { console.error(`\n${failed.length} check(s) failed`); process.exit(1); }
 console.log('\nAll checks passed');
