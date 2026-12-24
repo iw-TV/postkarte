@@ -162,3 +162,11 @@ After picking a photo, open a crop dialog: fixed frame in the stamp's ratio 88:1
 ### Typesetting on the back
 
 Handwriting needs air: line height about 1.0 em, paragraph gap half a line, text at 41 px and smaller only if the message is long, margins of 32 px on the left and 26 px before the divider. Choose line breaks per paragraph with dynamic programming: smallest sum of squared gaps on the right, no single word in the last line, no article, conjunction, preposition or number at the end of a line.
+
+### Greetings in several languages
+
+Optional: the small line above the big word takes turns. It starts with the user's own line, then shows greetings in other languages, spread evenly until the card turns over, with a short fade. The loop starts and ends with the own line. Use system fonts for scripts your own font does not cover, for example Arabic and Chinese.
+
+### Shaders on phones
+
+Do not use array constructors such as `vec2[12](...)` in GLSL. Some Mali drivers, for example in the Samsung Galaxy A51, reject them. Set the values one by one or pass them as uniforms.

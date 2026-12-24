@@ -106,6 +106,19 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.context().close();
 }
 
+// Grüße in weiteren Sprachen: wechseln in der Schleife, Anfang und Ende bleiben die eigene Zeile
+{
+  const page = await open(393, 739, 'de-DE');
+  await page.selectOption('#more', 'all');
+  const lines = await page.evaluate(() => { const st = pcstate(); return [0, 2.2, 5, 7.9, 16.4].map(s => pc.greetAt(st, s)[0]); });
+  check('greetings take turns', lines[0] === lines[4] && new Set(lines).size === 4, lines.join(' | '));
+  await page.selectOption('#more', 'ar');
+  check('single language', await page.evaluate(() => pc.greetAt(pcstate(), 5)[0]) === 'أعياد سعيدة');
+  await page.selectOption('#city', 'newyear');
+  check('New Year greeting', await page.evaluate(() => pc.greetAt(pcstate(), 5)[0]) === 'سنة جديدة سعيدة');
+  await page.context().close();
+}
+
 // 5. Browser ohne 3D: verständliche Meldung statt leerer Karte
 {
   const context = await browser.newContext({ viewport: { width: 393, height: 739 }, locale: 'de-DE' });

@@ -22,7 +22,7 @@ const parts = {
   '/*MD*/': read(join(root, 'REBUILD.md'), 'utf8'),
   '/*OFL*/': `${read(join(root, 'LICENSE'), 'utf8').trim()}\n\n\n${read(join(root, 'fonts', 'LICENSE.txt'), 'utf8')}`,
   '/*ENGINE*/': src('engine.js') + '\n' + src('scenes.js'),
-  '/*CARD*/': src('card.js') + '\n' + src('video.js') + '\n' + src('music.js'),
+  '/*CARD*/': src('card.js') + '\n' + src('greetings.js') + '\n' + src('video.js') + '\n' + src('music.js'),
   '/*APP*/': src('app.js'),
 };
 let html = src('page.html');
