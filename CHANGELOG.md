@@ -2,6 +2,12 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.5.1 (24 December 2026)
+
+### Better
+
+- Typing on the iPhone: as on Android, only the card and the field you are typing in stay on screen. Before, Safari pushed the page up and cut off both.
+
 ## 1.5.0 (24 December 2026)
 
 ### New

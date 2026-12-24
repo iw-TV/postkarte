@@ -91,13 +91,18 @@ de:[['Teilen',[['Wie verschicke ich meine Karte?','Tippe auf „Teilen“, wähl
 let topic=0;function legal(){const H=HELP[S.ui],n=$('ht'),e=$('leg');n.textContent='';H.forEach(([t],i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',i==topic);b.onclick=()=>{topic=i;legal();n.children[i].focus()};n.append(b)});
   e.textContent='';for(const[q,a,l,u]of H[topic][1]){const d=document.createElement('section'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=q;p.textContent=a;d.append(h,p);if(u){const k=document.createElement('a');k.href=u;k.textContent=l;k.target='_blank';k.rel='noopener';d.append(k)}e.append(d)}
   if(topic==3){const t=document.createElement('pre');t.className='lic';t.tabIndex=0;t.textContent=$('ofl').textContent.trim();e.append(t)}}
-// Tippen auf Android: Die Tastatur nimmt dort oft die halbe Höhe. Dann nur Karte und aktives Feld zeigen
-function tippen(){const android=/Android/i.test(navigator.userAgent),v=window.visualViewport;if(!android||!v)return;let base=0,breit=0,tast=false,warte=0;
-  const feld=()=>document.activeElement?.matches?.('#f input[type=text],#f textarea'),passt=()=>{if(v.width!=breit){breit=v.width;base=0}base=Math.max(base,v.height);const b=document.body.style;if(tippt){b.height=v.height+'px';b.top=v.offsetTop+'px';b.bottom='auto'}else b.height=b.top=b.bottom='';
-      if(v.height<base*.75)tast=true;else if(tast&&v.height>base*.85){tast=false;if(tippt){document.activeElement.blur();setz(false)}}},
-    setz=an=>{if(an==tippt)return;tippt=an;document.body.classList.toggle('tippt',an);$('ok').hidden=!an;passt();wach()};
-  v.addEventListener('resize',passt);v.addEventListener('scroll',passt);passt();
-  $('f').addEventListener('focusin',()=>{clearTimeout(warte);setz(feld()&&innerWidth<=640)});$('f').addEventListener('focusout',()=>{clearTimeout(warte);warte=setTimeout(()=>{if(!feld())setz(false)},150)});
+// Tippen am Handy: Die Tastatur nimmt oft die halbe Höhe. Dann nur Karte und aktives Feld zeigen.
+// Android verkleinert die Seite. Safari verkleinert sie nicht, sondern schiebt sie nach oben: deshalb Höhe und Lage selbst setzen
+function tippen(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,v=window.visualViewport;if(!ios&&!/Android/i.test(navigator.userAgent)||!v)return;let base=0,breit=0,tast=false,warte=0,offen=0,merk=0;
+  const feld=()=>document.activeElement?.matches?.('#f input[type=text],#f textarea'),oben=()=>{if(ios&&(scrollY||v.offsetTop))scrollTo(0,0)},
+    // Safari 26 legt über der Tastatur noch Pfeilleiste und Adresse auf die Seite. Zählt es sie zur sichtbaren Höhe, bleiben 100 px frei
+    hoch=()=>{if(!ios)return v.height;if(v.height>=base*.75)return performance.now()<offen?merk||base*.44:v.height;return merk=v.height>base*.52?v.height-100:v.height},
+    passt=()=>{if(v.width!=breit){breit=v.width;base=merk=0}base=Math.max(base,v.height);const b=document.body.style;if(tippt){b.height=hoch()+'px';b.top=v.offsetTop+'px';b.bottom='auto'}else b.height=b.top=b.bottom='';
+      if(v.height<base*.75)tast=true;else if(tast&&v.height>base*.85){tast=false;if(tippt&&!(ios&&performance.now()<offen)){document.activeElement.blur();setz(false)}}},
+    setz=an=>{if(an==tippt)return;tippt=an;document.body.classList.toggle('tippt',an);$('ok').hidden=!an;passt();wach();if(ios)for(const t of[60,300,700,1300])setTimeout(()=>{oben();passt()},t)};
+  v.addEventListener('resize',()=>{passt();oben()});v.addEventListener('scroll',passt);passt();
+  // Schon beim Antippen umbauen: Steht das Feld oben, bevor die Tastatur kommt, hat Safari nichts zu verschieben
+  $('f').addEventListener('focusin',()=>{clearTimeout(warte);if(!tippt)offen=performance.now()+1200;setz(feld()&&innerWidth<=640);oben()});$('f').addEventListener('focusout',()=>{clearTimeout(warte);warte=setTimeout(()=>{if(!feld())setz(false)},150)});
   $('ok').onpointerdown=e=>e.preventDefault();$('ok').onclick=()=>document.activeElement.blur()&&0||setz(false)}
 // Handy hat der Seite die Grafik entzogen: neu aufbauen, sparsamer
 const neuAufbau=()=>card.s.cv.addEventListener('webglcontextlost',()=>{sicht=false;setTimeout(()=>{try{card=new Card(new Scene());stufe=STUFEN.length-1;resize();neuAufbau();window.pc.card=card;sicht=true;wach()}catch(x){console.error(x);location.reload()}},900)},{once:true});
