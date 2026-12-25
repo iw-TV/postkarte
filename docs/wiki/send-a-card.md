@@ -14,6 +14,6 @@ Tap **Share** and pick one.
 | **Picture** (PNG) | the side you see right now | no | no |
 | **PDF** | [printing](print-a-card.md) | no | no |
 
-GIF and video show only the card itself: front, build-up, back. Envelope, robot and notes are not in them. Your device draws every frame on its own, so this can take one or two minutes. A link is ready at once.
+GIF and video show only the card itself: front, build-up, back. Envelope, robot and notes are not in them. Your device draws every frame on its own, so this can take one or two minutes. A link is ready at once and valid for 24 hours.
 
 More: [Link and privacy](link-and-privacy.md)

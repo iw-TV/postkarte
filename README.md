@@ -30,6 +30,8 @@ How it works without a server:
 2. That text goes behind the `#` of the link. Browsers never send this part to a server, so nothing is stored online.
 3. The page at the other end unpacks it and draws the card on the spot.
 
+Links are valid for 24 hours. The page checks the time stored in the link and refuses older ones. This is a courtesy check, not encryption: there is no server that could delete anything, so someone with technical skill can still decode an old link. Do not put secrets on a card.
+
 Good to know: anyone who has the link can read the card. A photo you put on the stamp stays on your device and is not in the link. `/p/` is a tiny page that shows an envelope as preview in chat apps and then opens the card.
 
 ## Print it

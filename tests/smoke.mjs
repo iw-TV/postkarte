@@ -174,6 +174,8 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.waitForSelector('#lk:not([hidden])');
   const url = await page.inputValue('#lu');
   check('link stays short', url.length < 1300, `${url.length} characters`);
+  check('link dialog names the limit, the length and the photo', /24 Stunden.*sehr lang.*Briefmarkenbild/s.test(await page.textContent('#lk')));
+  await shot(page, `${shots}link.png`);
   check('link dialog fits', await page.evaluate(() => { const d = document.querySelector('#dlg').getBoundingClientRect(); return d.top >= 0 && d.bottom <= innerHeight && [...document.querySelectorAll('#lk .b')].every(b => !b.offsetParent || b.scrollWidth <= b.clientWidth + 1); }));
   await page.context().close();
 
@@ -207,6 +209,16 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
     const back = await to.evaluate(() => [document.body.dataset.view, document.querySelector('#an').value, document.querySelector('#msg').value, pc.S.von, pc.S.city, !!document.querySelector('#stage #c'), location.hash].join('|'));
     check('send a card back: names swapped, own draft kept', back === 'build|Tobi|Keep me|Me|haupt|true|#build', back);
     await to.context().close();
+  }
+  // Frist: nach 23 Stunden offen, nach 25 Stunden abgelaufen
+  for (const [hours, words] of [[23, 'Post für'], [25, 'abgelaufen']]) {
+    const late = await open(393, 700, 'de-DE');
+    await late.addInitScript(h => { const now = Date.now; Date.now = () => now() + h * 36e5; }, hours);
+    await late.goto('about:blank'); await late.goto(url);
+    await late.waitForFunction(() => !!window.pc);
+    check(`link after ${hours} hours`, (await late.textContent('#ph')).includes(words), await late.textContent('#ph'));
+    if (hours > 24) await shot(late, `${shots}expired.png`);
+    await late.context().close();
   }
   const broken = await open(393, 700, 'de-DE');
   await broken.goto('about:blank'); await broken.goto(url.slice(0, -40));

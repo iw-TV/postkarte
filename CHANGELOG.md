@@ -2,6 +2,15 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.7.0 (25 December 2026)
+
+### New
+
+- Links are valid for 24 hours. After that the page says that the card has expired. The time is shown when you share and in the message that goes with the link.
+- The share window explains why the link is long and that an uploaded stamp photo is not in it.
+
+Links made with 1.6 stay valid until the end of the day after they were made.
+
 ## 1.6.1 (25 December 2026)
 
 ### New

@@ -24,4 +24,4 @@ flowchart TD
 
 ## Change the link format
 
-Old links must keep working, people may open them months later. The first character after the `#` is the format number. Add a new number, do not change an existing one. Links come from strangers: `auspacken` in `src/link.js` accepts only known values and cuts long texts.
+Links live for 24 hours (`FRIST` in `src/link.js`), so an old format must keep working for at least a day after a release. The first character after the `#` is the format number. Add a new number, do not change an existing one. Links come from strangers: `auspacken` in `src/link.js` accepts only known values and cuts long texts.
