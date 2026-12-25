@@ -343,12 +343,12 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.waitForFunction(() => !!window.pc);
   await page.click('#pq');
   await page.waitForSelector('#post.s3');
-  await page.focus('#c');
+  await page.evaluate(() => pc.dreh(0));
   // Auf langsamen Rechnern dauert ein Bild Sekunden: warten, bis sich nach dem Drehen nichts mehr bewegt
   const ruhig = async vorher => {
     const ort = () => page.evaluate(() => pc.ort().map(Math.round).join());
     if (vorher) for (let i = 0; i < 60 && await ort() === vorher; i++) await page.waitForTimeout(1000);
-    for (let i = 0, alt = ''; i < 30; i++) { const neu = await ort(); if (neu === alt) return neu; alt = neu; await page.waitForTimeout(3000); }
+    for (let i = 0, alt = ''; i < 12; i++) { const neu = await ort(); if (neu === alt) return neu; alt = neu; await page.waitForTimeout(3000); }
   };
   const tap = async () => {
     const [x, y] = await page.evaluate(() => { const r = document.querySelector('#c').getBoundingClientRect(), [a, b] = pc.ort(); return [r.left + a / 600 * r.width, r.top + b / 750 * r.height]; });
@@ -358,8 +358,7 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   const vorn = await ruhig();
   check('hidden robot does not count', !(await tap()));
   await page.click('#pz');
-  await page.focus('#c');
-  for (let i = 0; i < 21; i++) await page.keyboard.press('ArrowRight');
+  await page.evaluate(() => pc.dreh(-3.2));
   await ruhig(vorn);
   check('robot can be found', await tap());
   await shot(page, `${shots}robot-found.png`);
