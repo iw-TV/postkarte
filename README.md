@@ -6,6 +6,10 @@
 
 Make animated postcards for friends and family: pick a scene, add a name and your signature, then send it as a link with an envelope to open, or export it as GIF, MP4, PNG or a PDF to print. Made in Trier, Germany.
 
+![Demo: write a card, send it as a link, open the envelope, find the robot](docs/demo.webp)
+
+**[Read the wiki](docs/wiki/README.md)**: make, send, open and print a card, explained in plain words.
+
 ![Three postcards: winter wonderland, how a robot sees Christmas, Christmas market in Trier](docs/preview.jpg)
 
 - 22 scenes: three views of Trier, the wine village Wehlen on the Moselle, an OB truck with vision control and gallery, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve, Lunar New Year and eleven cities, from New York to Tokyo, Shanghai and Beijing. Santa can fly over any of them.
