@@ -2,6 +2,16 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.6.1 (25 December 2026)
+
+### New
+
+- A wiki in `docs/wiki` and a demo of the whole way from writing a card to opening it.
+
+### Better
+
+- When a received card turns over, its background matches the page.
+
 ## 1.6.0 (25 December 2026)
 
 ### New
