@@ -12,11 +12,13 @@ Make animated postcards for friends and family: pick a scene, add a name and you
 
 ![Three postcards: winter wonderland, how a robot sees Christmas, Christmas market in Trier](docs/preview.jpg)
 
-- 22 scenes: three views of Trier, the wine village Wehlen on the Moselle, an OB truck with vision control and gallery, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve, Lunar New Year and eleven cities, from New York to Tokyo, Shanghai and Beijing. Santa can fly over any of them.
+- 28 scenes: six for birthdays and thank-yous (street party, cake, flowers, a robot with a balloon), three views of Trier, the wine village Wehlen on the Moselle, an OB truck with vision control and gallery, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve, Lunar New Year and eleven cities, from New York to Tokyo, Shanghai and Beijing. Santa can fly over any of them.
 - English and German, for phone and desktop. Greetings in ten more languages, from French to Arabic, can take turns on the card.
 - A little robot hides in every card that is sent as a link. Turn the picture to find him.
 - One HTML file. No server, no account, no tracking. Texts, photos and signature stay in the browser.
 - 3D renderer (WebGL 2), GIF encoder, MP4 packer and music are written from scratch, without runtime dependencies.
+
+![Six cards: birthday and thank you, each as a street party, as a single object and with the robot](docs/occasions.jpg)
 
 ## Send it as a link
 

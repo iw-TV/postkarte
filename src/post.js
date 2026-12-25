@@ -4,7 +4,7 @@ const PT=()=>TX[post?.lang||S.ui];
 // Überschrift so groß wie möglich: am liebsten eine Zeile, sonst zwei
 function pTitel(){const e=$('ph'),w=$('po').clientWidth;for(const[ws,a,b]of[['nowrap',.235,.17],['normal',.235,.06]]){e.style.whiteSpace=ws;for(let z=w*a;z>w*b;z-=1.5){e.style.fontSize=z+'px';if(e.scrollWidth<=w+1&&e.scrollHeight<=w*.5+2)return}}}
 function pSchritt(n){post.s=n;const p=$('post'),t=PT();p.className='s'+n;for(const e of[$('pk'),$('pz')])e.inert=n<3;$('pz').tabIndex=n<3?-1:0;$('ph').textContent=post.kaputt?t[post.kaputt]:t.pA(post.an);$('pn').textContent=post.von&&!S.sig?t.pV(post.von):'';$('pa').textContent=post.kaputt?t.pW:n<3?t.pO:t.pR;$('pz').textContent=t.flip;$('pq').textContent=n<3?t.pQ:t.pN;$('pq').hidden=!!post.kaputt;$('pm').hidden=n<3;pPs();if(!n)pTitel()}
-function pPs(){const t=PT(),f=post.fund;$('pp').classList.toggle('da',post.s>2);$('pp').classList.toggle('fund',!!f);$('pt').textContent=post.s<3||!CITY[S.city].bote?'':f?t.pG:t.pS}
+function pPs(){const t=PT(),f=post.fund;$('pp').classList.toggle('da',post.s>2&&!!CITY[S.city].bote);$('pp').classList.toggle('fund',!!f);$('pt').textContent=post.s<3||!CITY[S.city].bote?'':f?t.pG:t.pS}
 function pTon(an){S.mus=an?1:0;const b=$('pm');b.innerHTML=svg(an?'ton':'stumm');b.setAttribute('aria-pressed',!!an);b.setAttribute('aria-label',PT().mu);playMusic(S.mus)}
 function pAuf(ton){if(post.s)return;pTon(ton);if(calm){pSchritt(3);$('pa').focus();return}pSchritt(1);post.t=[setTimeout(()=>{pSchritt(2);again()},460),setTimeout(()=>{pSchritt(3);wach()},1080)]}
 function pZu(){post.t?.forEach(clearTimeout);pTon(0);post.fund=0;az=el=0;side(0);pSchritt(0)}

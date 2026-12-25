@@ -368,6 +368,10 @@ CITY.beijing={deco:'asia',el:.33,tr:[13.2,13],zoom:.83,names:{de:['PEKING'],en:[
   b([0,14.6,Z+6.1],[1.3,1.9,.3],11,G,0);b([0,14.6,Z+6.28],[.9,1.5,.1],21);for(const e of[-1,1]){k.put('cyl',[e*5.4,1.1,11.4],[1.5,1.2,1.5],0,0,11,G);for(const f of[-1,0,1])k.put('cyl',[e*5.4+f*.45,.35,11.4+Math.abs(f)*.3],[.24,.7,.24],0,0,11,G);k.put('cyl',[e*5.4,2,11.4],[1.7,.5,1.7],0,0,21,{tp:.6});k.put('ball',[e*5.4,2.4,11.4],[.4,.4,.4],0,0,11,G);
     for(const[x,z]of[[7.8,13.8],[9.6,8.6]]){k.put('cyl',[e*x,2.3,z],[.2,4.6,.2],0,0,5);k.bar([e*x,4.4,z],[e*(x-1.1),4.4,z],.14,5);k.put('ball',[e*(x-1),3.5,z],[1.15,1,1.15],0,0,25,{o:.97});for(const q of[-.52,.52])k.put('cyl',[e*(x-1),3.5+q,z],[.55,.12,.55],0,0,11,G);b([e*(x-1),2.7,z],[.08,.6,.08],11,G)}}
   return k.done()}};
+// Geburtstag und Danke: je ein Stadtfest, ein einzelnes Ding und der Bote. solo = leerer Teller ohne Stadt und Gäste
+{const G={geb:{names:{de:['ALLES','GUTE'],en:['HAPPY','BIRTHDAY']}},dank:{names:{de:['DANKE'],en:['THANK','YOU']}}},teller={solo:1,tr:null,build(){const k=kit(3);k.put('box',[0,-.6,0],[.1,.1,.1],0,0,14);return k.done()}},ort={de:'Stadtfest auf dem Hauptmarkt, Trier',en:'Street party on the Hauptmarkt, Trier'};
+for(const[k,anlass,ding,bg,cap]of[['gebfest','geb','fest','#4E7A6B',ort],['torte','geb','torte','#93324C',{de:'Wünsch dir was',en:'Make a wish'}],['gebbote','geb','bote','#47685A',{de:'Sonderlieferung für dich',en:'Special delivery for you'}],['dankfest','dank','fest','#4E7A6B',ort],['strauss','dank','strauss','#93324C',{de:'Von Herzen',en:'From the heart'}],['dankbote','dank','bote','#47685A',{de:'Persönlich überbracht',en:'Delivered in person'}]])
+  CITY[k]={...CITY.haupt,...G[anlass],anlass,ding,bg,cap,deco:'fest',snow:0,theme:ding!='fest',...(ding=='fest'?{}:teller)}}
 // Wo sich der Bote versteckt: [x, z, Höhe, Größe]. Von vorn höchstens halb zu sehen, nach dem Drehen gut
 for(const[k,p]of Object.entries({
   trier:[4.5,-17],
@@ -392,4 +396,8 @@ for(const[k,p]of Object.entries({
   beijing:[2,-19],
   sydney:[0,-17],
   brisbane:[4,-17],
+  gebfest:[-7.4,-18.6],
+  dankfest:[-7.4,-18.6],
+  torte:[4.4,-14.2],
+  strauss:[2.4,-9],
 }))CITY[k].bote=p;

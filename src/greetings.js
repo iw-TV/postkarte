@@ -1,22 +1,22 @@
-// Festgrüße in weiteren Sprachen: [Name der Sprache, Gruß zu den Feiertagen, Gruß zum neuen Jahr]
+// Festgrüße in weiteren Sprachen: [Name der Sprache, Gruß zu den Feiertagen, Gruß zum neuen Jahr, zum Geburtstag, Dank]
 // Neue Sprache? Eine Zeile ergänzen, sie erscheint von selbst in der Auswahl.
 const GREET={
-  de:['Deutsch','Frohe Feiertage','Frohes neues Jahr'],
-  en:['English','Happy holidays','Happy New Year'],
-  fr:['Français','Joyeuses fêtes','Bonne année'],
-  es:['Español','Felices fiestas','Feliz Año Nuevo'],
-  it:['Italiano','Buone feste','Buon anno'],
-  tr:['Türkçe','Mutlu yıllar','Mutlu yıllar'],
-  ar:['العربية','أعياد سعيدة','سنة جديدة سعيدة'],
-  pl:['Polski','Wesołych Świąt','Szczęśliwego Nowego Roku'],
-  uk:['Українська','Веселих свят','З Новим роком'],
-  zh:['中文','节日快乐','新年快乐'],
-  pt:['Português','Boas festas','Feliz Ano Novo'],
-  nl:['Nederlands','Fijne feestdagen','Gelukkig Nieuwjaar'],
+  de:['Deutsch','Frohe Feiertage','Frohes neues Jahr','Alles Gute zum Geburtstag','Vielen Dank'],
+  en:['English','Happy holidays','Happy New Year','Happy birthday','Thank you so much'],
+  fr:['Français','Joyeuses fêtes','Bonne année','Joyeux anniversaire','Merci beaucoup'],
+  es:['Español','Felices fiestas','Feliz Año Nuevo','Feliz cumpleaños','Muchas gracias'],
+  it:['Italiano','Buone feste','Buon anno','Buon compleanno','Grazie mille'],
+  tr:['Türkçe','Mutlu yıllar','Mutlu yıllar','Doğum günün kutlu olsun','Çok teşekkürler'],
+  ar:['العربية','أعياد سعيدة','سنة جديدة سعيدة','عيد ميلاد سعيد','شكرًا جزيلًا'],
+  pl:['Polski','Wesołych Świąt','Szczęśliwego Nowego Roku','Wszystkiego najlepszego','Dziękuję bardzo'],
+  uk:['Українська','Веселих свят','З Новим роком','З днем народження','Щиро дякую'],
+  zh:['中文','节日快乐','新年快乐','生日快乐','非常感谢'],
+  pt:['Português','Boas festas','Feliz Ano Novo','Feliz aniversário','Agradeço muito'],
+  nl:['Nederlands','Fijne feestdagen','Gelukkig Nieuwjaar','Fijne verjaardag','Hartelijk dank'],
 };
 const WORLD=['fr','ar','es','tr','it','pl','uk','zh']; // Auswahl für „Mehrere im Wechsel“
 // Welche Zeilen im Wechsel stehen: zuerst die eigene, danach die Grüße
-const greets=st=>{const l=st.more=='all'?[st.lang=='de'?'en':'de',...WORLD]:GREET[st.more]?[st.more]:[],n=/^(newyear|lunar)$/.test(st.kind)?2:1;return[st.head,...l.map(k=>GREET[k][n])]};
+const greets=st=>{const l=st.more=='all'?[st.lang=='de'?'en':'de',...WORLD]:GREET[st.more]?[st.more]:[],n={geb:3,dank:4}[CITY[st.kind].anlass]||(/^(newyear|lunar)$/.test(st.kind)?2:1);return[st.head,...l.map(k=>GREET[k][n])]};
 // In der Karte: gleichmäßig bis zum Umdrehen verteilt. s = Sekunde der Schleife. Ergebnis: [Text, Deckkraft]
 const greetAt=(st,s)=>{const g=greets(st);if(g.length<2||s<T.un||s>=T.back)return[st.head,1];const d=(T.flip-T.un)/(g.length-1),k=Math.min(g.length-2,Math.floor((s-T.un)/d)),u=s-T.un-k*d;return[g[k+1],Math.min(1,u/.16,k==g.length-2?1:(d-u)/.12)]};
 // In der Vorschau: läuft ruhig weiter

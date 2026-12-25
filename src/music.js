@@ -1,7 +1,8 @@
 /* ---------- Musik: eigene kleine Spieluhr-Melodie, komplett berechnet, keine fremde Aufnahme ---------- */
 const BEAT=16.5/24,mus={};
 // Ganze Schleife (16,5 s, 8 Takte im 3/4-Takt) als Stereo-Buffer; Ausklang und Hall laufen nahtlos in den Anfang
-async function music(sr=48000){if(mus[sr])return mus[sr];const L=16.5,V=6*BEAT,c=new OfflineAudioContext(2,Math.round((L+V)*sr),sr),hz=m=>440*2**((m-69)/12),R=rng(1818);
+// Zu Geburtstag und Danke ohne die Schlittenglöckchen
+async function music(sr=48000){const ohne=!!CITY[S.city].anlass,id=sr+(ohne?'o':'');if(mus[id])return mus[id];const L=16.5,V=6*BEAT,c=new OfflineAudioContext(2,Math.round((L+V)*sr),sr),hz=m=>440*2**((m-69)/12),R=rng(1818);
   const out=c.createGain(),dry=c.createGain(),wet=c.createGain(),cv=c.createConvolver(),ir=c.createBuffer(2,Math.round(2.4*sr),sr);for(let q=0;q<2;q++){const d=ir.getChannelData(q);let lp=0;for(let i=0;i<d.length;i++){lp+=((R()*2-1)-lp)*.32;d[i]=lp*Math.exp(-i/sr*2.6)}}cv.buffer=ir;dry.gain.value=.8;wet.gain.value=.42;out.connect(dry).connect(c.destination);out.connect(cv).connect(wet).connect(c.destination);
   const pans={},pan=x=>{const k=Math.round(x*5)/5;if(pans[k])return pans[k];const p=c.createStereoPanner();p.pan.value=k;p.connect(out);return pans[k]=p};
   // Stimme: Teiltöne mit eigener Lautstärke und Ausklingzeit
@@ -12,8 +13,8 @@ async function music(sr=48000){if(mus[sr])return mus[sr];const L=16.5,V=6*BEAT,c
   // Vorlauf: die letzten zwei Takte, damit deren Nachklang im Anfang der Schleife liegt
   // Takt: Bass, Akkordtöne, Melodie als [Ton, Schläge]
   const T8=[[38,[62,66,69],[[81,2],[78,1]]],[35,[59,62,66],[[83,1.5],[81,.5],[78,1]]],[43,[59,62,67],[[79,1],[83,1],[86,1]]],[45,[61,64,69],[[85,2],[81,1]]],[42,[62,66,69],[[86,1.5],[85,.5],[81,1]]],[43,[59,62,67],[[83,1],[79,1],[78,1]]],[45,[61,64,67],[[76,1],[79,.5],[78,.5],[76,1]]],[38,[62,66,69],[[74,3]]]];
-  for(let l=0;l<2;l++)T8.forEach(([b,ch,me],i)=>{if(!l&&i<6)return;const t=(l?V+i*3*BEAT:(i-6)*3*BEAT)+.004,at=q=>t+q*BEAT;ton(t,b,.17,bass,0,.012);if(i%2)ton(at(2),b+12,.06,bass);pad(t,3*BEAT,ch.map(m=>m-(m>66?12:0)));[0,1,2,1,2,1].forEach((n,j)=>ton(at(j*.5)+R()*.008,ch[n]+12,.036+(j?0:.012),harf,j%2?.38:-.38));let q=0;for(const[m,d]of me){const h=R()*.01;ton(at(q)+h,m,.125,uhr,-.1);ton(at(q)+h,m+12,.03,uhr,.2);q+=d}if(i>1&&i<7)for(let j=0;j<6;j++)schelle(at(j*.5),j%2?.018:j==0?.05:.032);if(i==7)[86,90,93,98].forEach((m,j)=>ton(at(1+j*.5),m,.04,uhr,.3-j*.2))});
-  const r=await c.startRendering(),n=Math.round(L*sr),v0=Math.round(V*sr),o=[0,1].map(q=>r.getChannelData(q).slice(v0,v0+n));let pk=0;for(const d of o)for(const v of d)pk=Math.max(pk,Math.abs(v));for(const d of o)for(let i=0;i<n;i++)d[i]*=.72/pk;return mus[sr]={pcm:o,sr,n}}
+  for(let l=0;l<2;l++)T8.forEach(([b,ch,me],i)=>{if(!l&&i<6)return;const t=(l?V+i*3*BEAT:(i-6)*3*BEAT)+.004,at=q=>t+q*BEAT;ton(t,b,.17,bass,0,.012);if(i%2)ton(at(2),b+12,.06,bass);pad(t,3*BEAT,ch.map(m=>m-(m>66?12:0)));[0,1,2,1,2,1].forEach((n,j)=>ton(at(j*.5)+R()*.008,ch[n]+12,.036+(j?0:.012),harf,j%2?.38:-.38));let q=0;for(const[m,d]of me){const h=R()*.01;ton(at(q)+h,m,.125,uhr,-.1);ton(at(q)+h,m+12,.03,uhr,.2);q+=d}if(!ohne&&i>1&&i<7)for(let j=0;j<6;j++)schelle(at(j*.5),j%2?.018:j==0?.05:.032);if(i==7)[86,90,93,98].forEach((m,j)=>ton(at(1+j*.5),m,.04,uhr,.3-j*.2))});
+  const r=await c.startRendering(),n=Math.round(L*sr),v0=Math.round(V*sr),o=[0,1].map(q=>r.getChannelData(q).slice(v0,v0+n));let pk=0;for(const d of o)for(const v of d)pk=Math.max(pk,Math.abs(v));for(const d of o)for(let i=0;i<n;i++)d[i]*=.72/pk;return mus[id]={pcm:o,sr,n}}
 const ACFG={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:160000};
 async function canAudio(){try{return(await AudioEncoder.isConfigSupported(ACFG)).supported===true}catch{return false}}
 // Musik als AAC-Pakete für das MP4
