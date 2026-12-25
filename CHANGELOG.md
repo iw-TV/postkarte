@@ -2,6 +2,12 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.7.1 (25 December 2026)
+
+### Fixed
+
+- Help and "For makers" scroll calmly: header, tabs and buttons stay in place, short pages do not move at all, and there is no scrolling box inside the page any more. The licence texts open in their own window.
+
 ## 1.7.0 (25 December 2026)
 
 ### New

@@ -159,6 +159,32 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.context().close();
 }
 
+// Hilfe und Prompt: Kopf und Reiter bleiben stehen, die Seite selbst scrollt nie, nur der Inhalt
+for (const [w, h] of [[393, 700], [320, 540], [1280, 700]]) {
+  const page = await open(w, h, 'de-DE');
+  const bad = await page.evaluate(() => {
+    const out = [], top = () => document.querySelector('header').getBoundingClientRect().top + '|' + document.querySelector('#ht').getBoundingClientRect().top;
+    document.querySelector('[data-v=legal]').click();
+    const start = top();
+    for (const i of [0, 1, 2, 3]) {
+      document.querySelectorAll('#ht button')[i].click();
+      const e = document.querySelector('#leg');
+      if (e.scrollTop !== 0) out.push(`tab ${i} starts scrolled`);
+      e.scrollTop = 1e5; scrollTo(0, 500);
+      if (top() !== start) out.push(`tab ${i} moves the header`);
+      if (e.lastElementChild.getBoundingClientRect().bottom > innerHeight) out.push(`tab ${i} cut off`);
+      if ([...e.querySelectorAll('*')].some(x => x.scrollHeight > x.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(x).overflowY))) out.push(`tab ${i} scrolls twice`);
+    }
+    document.querySelector('[data-v=rebuild]').click();
+    const m = document.querySelector('#md').getBoundingClientRect(), b = document.querySelector('#b2').getBoundingClientRect();
+    if (document.scrollingElement.scrollHeight > innerHeight + 1 || m.bottom > b.top || m.height < 60 || b.bottom > innerHeight + 1) out.push('prompt page');
+    return out;
+  });
+  check(`help scrolls calmly ${w}x${h}`, bad.length === 0, bad.join(', '));
+  if (w === 393) { await page.click('[data-v=legal]'); await page.click('#leg section:last-child .lk'); await shot(page, `${shots}licences.png`); await page.click('#lx'); await shot(page, `${shots}help.png`); await page.click('[data-v=rebuild]'); await shot(page, `${shots}prompt.png`); }
+  await page.context().close();
+}
+
 // Karte als Link: Umschlag öffnen, alles kommt an, der eigene Entwurf des Empfängers bleibt erhalten
 {
   const page = await open(393, 700, 'de-DE');
