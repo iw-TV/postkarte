@@ -369,9 +369,9 @@ CITY.beijing={deco:'asia',el:.33,tr:[13.2,13],zoom:.83,names:{de:['PEKING'],en:[
     for(const[x,z]of[[7.8,13.8],[9.6,8.6]]){k.put('cyl',[e*x,2.3,z],[.2,4.6,.2],0,0,5);k.bar([e*x,4.4,z],[e*(x-1.1),4.4,z],.14,5);k.put('ball',[e*(x-1),3.5,z],[1.15,1,1.15],0,0,25,{o:.97});for(const q of[-.52,.52])k.put('cyl',[e*(x-1),3.5+q,z],[.55,.12,.55],0,0,11,G);b([e*(x-1),2.7,z],[.08,.6,.08],11,G)}}
   return k.done()}};
 // Geburtstag und Danke: je ein Stadtfest, ein einzelnes Ding und der Bote. solo = leerer Teller ohne Stadt und Gäste
-{const G={geb:{names:{de:['ALLES','GUTE'],en:['HAPPY','BIRTHDAY']}},dank:{names:{de:['DANKE'],en:['THANK','YOU']}}},teller={solo:1,tr:null,build(){const k=kit(3);k.put('box',[0,-.6,0],[.1,.1,.1],0,0,14);return k.done()}},ort={de:'Stadtfest auf dem Hauptmarkt, Trier',en:'Street party on the Hauptmarkt, Trier'};
-for(const[k,anlass,ding,bg,cap]of[['gebfest','geb','fest','#4E7A6B',ort],['torte','geb','torte','#93324C',{de:'Wünsch dir was',en:'Make a wish'}],['gebbote','geb','bote','#47685A',{de:'Sonderlieferung für dich',en:'Special delivery for you'}],['dankfest','dank','fest','#4E7A6B',ort],['strauss','dank','strauss','#93324C',{de:'Von Herzen',en:'From the heart'}],['dankbote','dank','bote','#47685A',{de:'Persönlich überbracht',en:'Delivered in person'}]])
-  CITY[k]={...CITY.haupt,...G[anlass],anlass,ding,bg,cap,deco:'fest',snow:0,theme:ding!='fest',...(ding=='fest'?{}:teller)}}
+{const G={kind:{names:{de:['HALLO','WELT'],en:['HELLO','WORLD']}},geb:{names:{de:['ALLES','GUTE'],en:['HAPPY','BIRTHDAY']}},dank:{names:{de:['DANKE'],en:['THANK','YOU']}}},teller={solo:1,tr:null,build(){const k=kit(3);k.put('box',[0,-.6,0],[.1,.1,.1],0,0,14);return k.done()}},ort={de:'Stadtfest auf dem Hauptmarkt, Trier',en:'Street party on the Hauptmarkt, Trier'},muc={de:'Stadtfest an der Frauenkirche, München',en:'Street party at the Frauenkirche, Munich'};
+for(const[k,anlass,ding,bg,cap]of[['gebfest','geb','fest','#4E7A6B',ort],['gebmuc','geb','fest','#3F6F86',muc],['dankmuc','dank','fest','#3F6F86',muc],['wiege','kind','wiege','#2F4858',{de:'Schlaf gut',en:'Sleep tight'}],['leine','kind','leine','#4E7A6B',{de:'Größe 56',en:'Newborn size'}],['mini','kind','mini','#47685A',{de:'Version 1.0 ist da',en:'Version 1.0 is out'}],['torte','geb','torte','#93324C',{de:'Wünsch dir was',en:'Make a wish'}],['gebbote','geb','bote','#47685A',{de:'Sonderlieferung für dich',en:'Special delivery for you'}],['dankfest','dank','fest','#4E7A6B',ort],['strauss','dank','strauss','#93324C',{de:'Von Herzen',en:'From the heart'}],['dankbote','dank','bote','#47685A',{de:'Persönlich überbracht',en:'Delivered in person'}]])
+  CITY[k]={...(cap==muc?{...CITY.munich,acc:'#2E6DA8',zoom:.78}:CITY.haupt),...G[anlass],anlass,ding,bg,cap,deco:'fest',snow:0,theme:ding!='fest',...(ding=='fest'?{}:teller)}}
 // Wo sich der Bote versteckt: [x, z, Höhe, Größe]. Von vorn höchstens halb zu sehen, nach dem Drehen gut
 for(const[k,p]of Object.entries({
   trier:[4.5,-17],
@@ -398,6 +398,10 @@ for(const[k,p]of Object.entries({
   brisbane:[4,-17],
   gebfest:[-7.4,-18.6],
   dankfest:[-7.4,-18.6],
+  wiege:[6,-6],
+  leine:[1.5,4.7,0,.78],
+  gebmuc:[1,-20],
+  dankmuc:[1,-20],
   torte:[4.4,-14.2],
   strauss:[2.4,-9],
 }))CITY[k].bote=p;

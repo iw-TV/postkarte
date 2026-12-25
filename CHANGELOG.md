@@ -2,6 +2,13 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.9.0 (25 December 2026)
+
+### New
+
+- Cards for a new baby: a cradle with a mobile, a washing line, and the robot with a little one.
+- Birthday and thank-you cards with a street party in Munich: Frauenkirche, blue and white maypole, long tables.
+
 ## 1.8.0 (25 December 2026)
 
 ### New

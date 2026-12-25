@@ -14,11 +14,17 @@ Three tabs, from left to right. You see every change on the card at once.
 - **See the back:** tap the card.
 - **Change tabs:** swipe left or right.
 
+## New baby
+
+![New baby: cradle, washing line, robot with little one, and the street party in Munich](../new-baby.jpg)
+
+Three pictures: a cradle with a turning mobile, a washing line, or the robot with a little one. The big word is HELLO WORLD. To put the baby's name there, type it under Extras, "Big word".
+
 ## Birthday and thank you
 
 ![Six cards: birthday and thank you](../occasions.jpg)
 
-Both are in the picture list, three pictures each: a street party, a single object, or the robot. Small line, big word, message, stamp and music change with the picture. If you have already written your own message, it stays.
+Both are in the picture list, four pictures each: a street party in Trier or Munich, a single object, or the robot. Small line, big word, message, stamp and music change with the picture. If you have already written your own message, it stays.
 
 The pictures without a city have no guests, so that field disappears.
 

@@ -3,7 +3,7 @@ const HOST=!window.claude&&/^https/.test(location.protocol)?' · '+(location.hos
 /* ---------- Karte: Vorderseite, Rückseite, Endlosschleife ---------- */
 const N=n=>n.toLocaleString('de-DE');
 // Eine Karte je Stadt; Farben und Schrift sind Teil der Stadt
-const KINDS=Object.fromEntries(Object.entries(CITY).map(([k,c])=>[k,{az:k=='london'||k=='newyork'?.3:-.3,el:c.el||.25,sun:k=='london'||k=='newyork'?.95:-1,mode:0,th:{anlass:c.anlass,bg:c.bg,big:'#F2ECE0',ink:'#F2ECE0',acc:'#C9405C',tree:c.tree,fol:c.tree=='cedar'?'#3F7050':'#3E6E4C',fur:'#8F6A4C',ramp:['#1F1C20','#4A4348','#857B80','#BDB4B6'],snow:['#F6F3EE','#C9CDD3'],glow:'#F3C277'},de:{an:'',wer:'',line:c.cap.de},en:{an:'',wer:'',line:c.cap.en}}]));
+const KINDS=Object.fromEntries(Object.entries(CITY).map(([k,c])=>[k,{az:k=='london'||k=='newyork'?.3:-.3,el:c.el||.25,sun:k=='london'||k=='newyork'?.95:-1,mode:0,th:{anlass:c.anlass,bg:c.bg,big:'#F2ECE0',ink:'#F2ECE0',acc:c.acc||'#C9405C',tree:c.tree,fol:c.tree=='cedar'?'#3F7050':'#3E6E4C',fur:'#8F6A4C',ramp:['#1F1C20','#4A4348','#857B80','#BDB4B6'],snow:['#F6F3EE','#C9CDD3'],glow:'#F3C277'},de:{an:'',wer:'',line:c.cap.de},en:{an:'',wer:'',line:c.cap.en}}]));
 // [eine Person|mehrere] auflösen
 const num=(q,pl)=>q.replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g,(m,a,b)=>pl?b:a);
 const today=()=>{const d=new Date,p=x=>String(x).padStart(2,'0');return`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`};
@@ -62,8 +62,9 @@ class Card{
     c.fillStyle=st.bg||CITY[st.kind].bg;c.fillRect(mx+8,my+8,mw-16,mh-16);const im=st.stamp&&st.stamp.cv?st.stamp.cv(th):null;if(im){c.imageSmoothingEnabled=false;c.drawImage(im,mx+8,my+8,88,106);c.imageSmoothingEnabled=true}else this.mini(c,mx+52,my+98,th);
     c.fillStyle='#FAFAF7';c.fillRect(mx+8,my+106,mw-16,mh-114);px(c,(CITY[st.kind].theme||CITY[st.kind].anlass||st.kind=='village'?'':CITY[st.kind].names.en.join(' ').slice(0,8)),font('txt',12,700),mx+10,my+120,'left',ac);px(c,st.date.slice(6),font('txt',12,700),mx+mw-10,my+120,'right',ac);}
   mini(c,x,y,th){c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.arc(x,y-46,38,0,TAU);c.fill();c.fillStyle='#F2ECE0';const el=(X,Y,a,b,w=0)=>{c.beginPath();c.ellipse(X,Y,a,b,w,0,TAU);c.fill()};
-    // Geburtstag: Geschenk, Danke: Blume, sonst Tannenbaum
+    // Geburtstag: Geschenk, Geburt: Kinderwagen, Danke: Blume, sonst Tannenbaum
     if(th.anlass=='geb'){c.fillRect(x-25,y-48,50,36);c.fillRect(x-29,y-60,58,13);c.fillStyle='#F3C277';c.fillRect(x-4,y-60,8,48);for(const e of[-1,1])el(x+e*11,y-67,11,6,e*-.45);return}
+    if(th.anlass=='kind'){c.beginPath();c.arc(x,y-44,25,0,Math.PI);c.fill();c.beginPath();c.moveTo(x-2,y-48);c.arc(x-2,y-48,23,Math.PI,Math.PI*1.5);c.fill();c.strokeStyle='#F2ECE0';c.lineWidth=3;c.beginPath();c.moveTo(x+22,y-46);c.lineTo(x+31,y-60);c.stroke();c.fillStyle='#F3C277';for(const e of[-13,13])el(x+e,y-13,6.5,6.5);return}
     if(th.anlass=='dank'){c.fillRect(x-2,y-46,4,40);el(x+10,y-22,10,4.500,-.5);el(x-10,y-15,10,4.500,.5);for(let i=0;i<8;i++){const a=i/8*TAU;el(x+Math.cos(a)*15,y-60+Math.sin(a)*15,10.500,6,a)}c.fillStyle='#F3C277';el(x,y-60,8,8);return}
     for(let i=0;i<4;i++){const w=13+i*8,q=y-78+i*17;c.beginPath();c.moveTo(x,q-10);c.lineTo(x+w,q+18);c.lineTo(x-w,q+18);c.fill()}c.fillRect(x-3,y-10,6,9);c.fillStyle='#F3C277';c.beginPath();c.arc(x,y-91,4,0,TAU);c.fill()}
   // Erkennungsrahmen wie bei einer Roboterkamera: 3D-Kasten auf das Bild projiziert

@@ -283,17 +283,34 @@ class Scene{
     // Palme mit Lichterkette am Stamm
     const palme=(x,z,h,nx,o=.5)=>{const n=12;let p=[x,0,z];for(let i=0;i<n;i++){const t=(i+.5)/n;put('cyl',[x+nx*t*t,h*t,z],[.62-.26*t,h/n+.06,.62-.26*t],0,-nx*t*2/h,14,o*t,.12);const a=i*2.1;for(let k=0;k<3;k++){const b=a+k*2.1;put('ball',[x+nx*t*t+Math.cos(b)*(.38-.12*t),h*(t+k*.028),z+Math.sin(b)*(.38-.12*t)],[.2,.24,.2],0,0,8,o,0,((i*3+k)*.381)%1)}}
       const X=x+nx;for(let k=0;k<13;k++){const a=k/13*TAU+r()*.3,L=2.5+r()*.9;let y=h,q=0;for(let j=0;j<6;j++){const t=(j+.5)/6,dr=.75-t*1.75;q+=L/6*Math.cos(dr);y+=L/6*Math.sin(dr);for(const e of[-1,1])put('leaf',[X+Math.cos(a)*q-Math.sin(a)*e*.18,y-.1,z-Math.sin(a)*q-Math.cos(a)*e*.18],[.2,1.15-.5*t,.10],a+e*.75,-(Math.PI/2-dr*.6+.25),6,o+.1,.9,r()*.85)}}for(let k=0;k<4;k++)put('ball',[X+Math.cos(k*1.6)*.35,h-.35,z+Math.sin(k*1.6)*.35],[.42,.46,.42],0,0,14,o)};
-    // Geburtstag und Danke: 'fest' = Stadtfest mit Wimpeln, 'torte'/'strauss' = ein einzelnes Ding, 'bote' = Geschenk bzw. Blumen neben dem Boten
+    // Geburtstag und Danke: 'fest' = Stadtfest mit Wimpeln, 'torte'/'strauss' = ein einzelnes Ding, 'bote' = Geschenk bzw. Blumen neben dem Boten; zur Geburt 'wiege', 'leine' und 'mini'
     if(th0=='fest'){const V=CITY[this.cn].ding,K={torte:1.42,strauss:1.5}[V]||1.45,gross=(a,p,s,yaw,roll,mat,o,tp,sd)=>put(a,[p[0]*K,p[1]*K,(p[2]-3)*K+3],s.map(e=>e*K),yaw,roll,mat,o,tp,sd);
-      if(V=='fest'){
+      if(V=='fest'){const muc=this.cn.endsWith('muc');
         // Laubbaum aus vielen kleinen Blättern
-        for(const[x,z,h]of[[-19.4,-7,8.6],[-14.6,-16.6,7.4],[17.4,-13,9],[20.2,-3.6,6.8],[-20.2,3.4,5.6],[17.6,8.6,6],[-13.4,14.2,5.4],[10.4,-18.4,6.6]]){const q=rng(Math.round(x*9+z)+999);put('cyl',[x,h*.24,z],[.5,h*.5,.5],0,0,14,0,.1);for(const[a,b,c,R]of[[0,.72,0,.27],[.16,.58,.08,.21],[-.16,.6,.02,.21],[.03,.56,-.16,.2],[-.03,.56,.17,.2],[.02,.86,0,.18]])for(let k=0;k<210;k++){const u=1-2*q(),w=Math.sqrt(1-u*u),e=q()*TAU,l=h*R*(.7+.32*q());put('ball',[x+a*h+Math.cos(e)*w*l,b*h+u*l*.85,z+c*h+Math.sin(e)*w*l],[.55,.22,.36],e,(q()-.5)*1.6,6,.4,0,q()*.86)}}
+        for(const[x,z,h]of[[-19.4,-7,8.6],[-14.6,-16.6,7.4],[17.4,-13,9],[20.2,-3.6,6.8],[-20.2,3.4,5.6],[17.6,8.6,6],[-13.4,14.2,5.4],muc?[13.6,-16.4,6.6]:[10.4,-18.4,6.6]].filter(q=>!muc||q[1]<14)){const q=rng(Math.round(x*9+z)+999);put('cyl',[x,h*.24,z],[.5,h*.5,.5],0,0,14,0,.1);for(const[a,b,c,R]of[[0,.72,0,.27],[.16,.58,.08,.21],[-.16,.6,.02,.21],[.03,.56,-.16,.2],[-.03,.56,.17,.2],[.02,.86,0,.18]])for(let k=0;k<210;k++){const u=1-2*q(),w=Math.sqrt(1-u*u),e=q()*TAU,l=h*R*(.7+.32*q());put('ball',[x+a*h+Math.cos(e)*w*l,b*h+u*l*.85,z+c*h+Math.sin(e)*w*l],[.55,.22,.36],e,(q()-.5)*1.6,6,.4,0,q()*.86)}}
         // Tische unter Sonnenschirmen
-        for(const[x,z,m]of[[-7.5,14.6,3],[7.6,15.4,4],[2.4,18.4,3]]){put('cyl',[x,1.5,z],[.13,3,.13],0,0,4,.6);put('cyl',[x,3.05,z],[3.6,.5,3.6],0,0,m,.6,.95);put('cyl',[x,1,z],[1.5,.1,1.5],0,0,12,.6);put('cyl',[x,.5,z],[.14,1,.14],0,0,5,.6);for(const e of[.4,2.5,4.6]){put('box',[x+Math.cos(e)*1.35,.5,z-Math.sin(e)*1.35],[.6,.1,.6],e,0,12,.6);put('box',[x+Math.cos(e)*1.65,.9,z-Math.sin(e)*1.65],[.1,.8,.6],e,0,12,.6)}}
+        if(muc){
+          // Biertische mit Bänken und Krügen
+          for(const[x,z,y]of[[2.6,16.2,.12],[10.2,13.4,-.35],[-9,12.4,.3],[-2.4,12.6,-.08]]){const c=Math.cos(y),s=Math.sin(y),T=(u,h,v,S,m)=>put(m==11||m==4?'cyl':'box',[x+c*u+s*v,h,z-s*u+c*v],S,y,0,m,.6);T(0,1.15,0,[4.4,.12,1.1],12);for(const e of[-1,1]){T(0,.68,e*1.05,[4.4,.1,.42],12);for(const f of[-1.7,1.7]){T(f,.56,e*.35,[.12,1.1,.12],5);T(f,.32,e*1.05,[.12,.64,.3],5)}}for(const[u,v]of[[-1.5,.2],[-.6,-.25],[.5,.22],[1.6,-.15]]){T(u,1.4,v,[.26,.4,.26],11);T(u,1.64,v,[.27,.12,.27],4)}}
+          // Maibaum in Blau und Weiß mit Kranz und Zunfttafeln
+          const X=-14.6,Z=9.6;for(let i=0;i<16;i++)put('cyl',[X,.62+i*1.24,Z],[.62-i*.016,1.24,.62-i*.016],0,0,i%2?4:3,.75);for(const[h,w]of[[13.4,3],[11,2.3]]){put('box',[X,h,Z],[w*2,.13,.13],0,0,14,.8);for(const e of[-1,1])put('box',[X+e*w*.72,h+.62,Z],[1.15,1.05,.12],0,0,e*h>12||e*h<-12?3:4,.85),put('box',[X+e*w*.72,h+.62,Z+.08],[.5,.5,.06],0,0,e*h>12||e*h<-12?4:3,.85)}
+          for(const[h,R,n]of[[16.6,1.5,30]])for(let i=0;i<n;i++){const a=i/n*TAU;put('ball',[X+Math.cos(a)*R,h,Z-Math.sin(a)*R],[.62,.5,.62],a,0,6,.85,0,(i*.37)%.8);if(i%5==0)put('ball',[X+Math.cos(a)*R,h-.3,Z-Math.sin(a)*R],[.4,.4,.4],0,0,3,.9)}for(let i=0;i<4;i++)put('cyl',[X+Math.cos(i*TAU/4)*.75,17.5,Z-Math.sin(i*TAU/4)*.75],[.05,2.4,.05],i*TAU/4,.7,4,.9);put('leaf',[X,20.6,Z],[1.7,2.6,1.7],0,0,6,.95,.9,.5)}
+        else for(const[x,z,m]of[[-7.5,14.6,3],[7.6,15.4,4],[2.4,18.4,3]]){put('cyl',[x,1.5,z],[.13,3,.13],0,0,4,.6);put('cyl',[x,3.05,z],[3.6,.5,3.6],0,0,m,.6,.95);put('cyl',[x,1,z],[1.5,.1,1.5],0,0,12,.6);put('cyl',[x,.5,z],[.14,1,.14],0,0,5,.6);for(const e of[.4,2.5,4.6]){put('box',[x+Math.cos(e)*1.35,.5,z-Math.sin(e)*1.35],[.6,.1,.6],e,0,12,.6);put('box',[x+Math.cos(e)*1.65,.9,z-Math.sin(e)*1.65],[.1,.8,.6],e,0,12,.6)}}
         // Wimpelketten zwischen vier Masten
-        const P=[[-14.6,11,9.6],[.4,11.6,8],[15.4,11,9.6],[-1,8.8,17.6]],F=[3,4,21,11];for(const[x,h,z]of P){put('cyl',[x,h/2,z],[.24,h,.24],0,0,14,.8);put('ball',[x,h+.1,z],[.42,.42,.42],0,0,11,.8)}
+        const P=[[-14.6,muc?10:11,9.6],muc?[.4,10.6,9.4]:[.4,11.6,8],[15.4,11,9.6],[-1,8.8,muc?18.6:17.6]],F=muc?[3,4,3,4]:[3,4,21,11];for(const[x,h,z]of P){if(muc&&x<-14)continue;put('cyl',[x,h/2,z],[.24,h,.24],0,0,14,.8);put('ball',[x,h+.1,z],[.42,.42,.42],0,0,11,.8)}
         [[0,1,2.2,12],[1,2,2.2,12],[0,3,1.8,11],[3,2,1.8,12]].forEach(([a,c,sag,n],q)=>{a=P[a];c=P[c];for(let i=0;i<n;i++){const L=u=>[mix(a[0],c[0],u),mix(a[1],c[1],u)-4*u*(1-u)*sag,mix(a[2],c[2],u)],p=L(i/n),e=L((i+1)/n),m=L((i+.5)/n),d=[e[0]-p[0],e[1]-p[1],e[2]-p[2]],l=Math.hypot(...d),y=Math.atan2(-d[2],d[0]);put('box',m,[l*1.04,.07,.07],y,Math.asin(d[1]/l),5,.9);put('leaf',[m[0],m[1]-.82,m[2]],[1.35,1.6,.1],y,Math.PI,F[(i+q)%4],.9,.97)}})}
       const blume=(x,y,z,m,k)=>{for(let i=0;i<7;i++){const a=i/7*TAU;gross('ball',[x+Math.cos(a)*.42*k,y,z-Math.sin(a)*.42*k],[.62*k,.24*k,.44*k],a,.25,m,.8)}gross('ball',[x,y+.1*k,z],[.42*k,.32*k,.42*k],0,0,m==11?14:11,.8)};
+      const G=(m,p,s,mat,yaw=0,roll=0,tp=0,sd=.5)=>put(m,p,s,yaw,roll,mat,.5,tp,sd);
+      // Rohr zwischen zwei Punkten in der Bildebene
+      const rohr=(x,y,X,Y,z,d,m,f=G)=>{const l=Math.hypot(X-x,Y-y);f('cyl',[(x+X)/2,(y+Y)/2,z],[d,l,d],m,0,-Math.atan2(X-x,Y-y))};
+      if(V=='wiege'){const z=2;rohr(-12,.3,-12,22,z,.7,12);rohr(-12,22,-9.4,25,z,.7,12);rohr(-9.4,25,1.6,25,z,.7,12);G('ball',[-12,22,z],[.8,.8,.8],12);G('ball',[-9.4,25,z],[.8,.8,.8],12);G('cyl',[-12,.4,z],[5,.6,5],12);
+        // Wiege
+        const Y=3.4;for(const s of[-1,1]){for(let i=0;i<9;i++)G('box',[1.6-6+i*1.5,Y+2,z+s*3.6],[.32,4.6,.32],4);G('box',[1.6,Y+4.4,z+s*3.6],[13,.5,.6],12);G('box',[1.6,Y-.2,z+s*3.6],[13,.5,.6],12)}
+        for(const s of[-1,1]){G('box',[1.6+s*6.4,Y+2.4,z],[.6,6,7.6],12);for(let i=0;i<9;i++){const a=(i-4)*.16;G('box',[1.6+s*6.4,.55+(1-Math.cos(a))*8.5,z+Math.sin(a)*8.5],[1.5,.5,.6],12,TAU/4,-a)}G('box',[1.6+s*6.4,1.8,z],[.6,2.6,.8],12)}
+        G('box',[1.6,Y+.9,z],[12.2,1.6,6.8],4);G('ball',[1.6,Y+2,z],[12,3.4,6.8],3);G('ball',[-2.8,Y+2.7,z],[3.6,1.8,5],4)}
+      if(V=='leine'){const z=2;for(const s of[-1,1]){G('cyl',[s*14.6,8.6,z],[.6,17.2,.6],12);G('box',[s*14.6,16.6,z],[.5,.5,5],12);G('cyl',[s*14.6,.35,z],[2.6,.6,2.6],12)}
+        const h=x=>16.4-(1-(x/14.6)**2)*1.7;for(let i=0;i<22;i++){const a=-14.6+i*29.2/22,b=a+29.2/22;rohr(a,h(a),b,h(b),z,.14,4)}
+        G('cyl',[1,1.3,9],[6,2.6,6],12);G('cyl',[1,2.7,9],[6.4,.3,6.4],12);for(let i=0;i<7;i++)G('ball',[1+Math.cos(i*2.4)*1.4,3,9+Math.sin(i*2.4)*1.4],[2.4,1.3,2],[4,3,21][i%3])}
       if(V=='torte'){const Z=3,kranz=(y,R,n,m,s)=>{for(let i=0;i<n;i++){const a=i/n*TAU;gross('ball',[Math.cos(a)*R,y,Z-Math.sin(a)*R],[s,s*.85,s],0,0,m,.5)}};
         for(const[y,h,d,m,o]of[[.5,.35,23,4,.1],[2.7,4.2,18,4,.2],[2.6,.7,18.15,3,.2],[6.6,3.6,12,4,.3],[6.5,.6,12.15,3,.3]])gross('cyl',[0,y,Z],[d,h,d],0,0,m,o);
         kranz(4.9,8.5,34,4,1.35);kranz(5.6,8.5,17,3,.75);kranz(.9,9,40,4,1.1);kranz(8.5,5.5,24,4,1.2);
@@ -341,6 +358,21 @@ class Scene{
     // Einzelne Dinge: flackernde Kerzen, schwebender Ballon, der Bote mit Blick zum Betrachter
     if(CITY[this.cn].solo){const V=CITY[this.cn].ding,w=t*TAU;
       const an=smooth(.15,.55,this.licht??1);if(V=='torte'&&b>.7&&an>0)for(let i=0;i<7;i++){const a=i/7*TAU+.2,f=1+.12*Math.sin(w*(9+i%3)+i*2.1);put('ball',[Math.cos(a)*5.11+.07*Math.sin(w*(6+i%4)+i),16.5+(.05+.5*f)*an*1.1,3-Math.sin(a)*5.11],[.6*an,1.35*f*an,.6*an],0,9)}
+      // Der Bote mit einem Kleinen, der eine Schleife trägt
+      if(V=='mini'){this.bote(A,[-6.4,3,.4,6.2],t,1,.42+.05*Math.sin(w*2),1);const H=.4+Math.max(0,Math.sin(w*6))*.7,az=-.55+.12*Math.sin(w*3),s=Math.sin(az),c=Math.cos(az);this.bote(A,[7.6,8.4,H,2.7],t+.3,1,az,1);
+        for(const[e,d]of[[-.95,1.9],[.95,1.9],[0,.85]])put('ball',[7.6-1.35*s+e*c,H+9.25-(e?0:.05),8.4-1.35*c-e*s],[d,e?1.25:.85,.8],az,3,0,e?Math.sign(e)*-.3:0)}
+      // Wäsche schwingt um ihre Klammern
+      if(V=='leine'&&b>.6){const h=x=>16.4-(1-(x/14.6)**2)*1.7,teil=(x,n)=>{const p=.055*Math.sin(w*3+n*1.3)+.03*Math.sin(w*5+n),c=Math.cos(p),s=Math.sin(p),y=h(x);return(m,u,v,S,mat,ro=0,dz=0,tp=0)=>put(m,[x+c*u-s*v,y+s*u+c*v,2+dz],S,0,mat,tp,ro+p)};
+        for(const[x,m,q,n]of[[-8.6,3,4,0],[1.4,4,3,3]]){const f=teil(x,n);f('box',0,-2.9,[4.1,4.6,.8],m);f('ball',0,-5.1,[4.1,2.6,.8],m);for(const s of[-1,1]){f('box',s*2.5,-1.8,[2.3,1.7,.75],m,s*-.5);f('box',s*3.35,-2.3,[.4,1.75,.8],q,s*-.5);f('box',s*1.5,.1,[.28,1.1,.5],12)}f('box',0,-.7,[1.7,.5,.85],q,0,.05);
+          if(n)f('ball',0,-2.9,[1.5,1.5,.3],3,0,.4),[-1,1].forEach(s=>f('ball',s*.6,-2.35,[.5,.5,.28],3,0,.42));else{for(let i=0;i<5;i++){const a=i/5*TAU+TAU/4;f('leaf',Math.cos(a)*.7,-3.3+Math.sin(a)*.7,[1,1.54,.48],4,a-TAU/4,.45,.97)}f('ball',0,-3.3,[1.26,1.26,.5],4,0,.45)}}
+        [[-3.9,21],[-2.5,21],[6,11],[7.4,11]].forEach(([x,m],i)=>{const f=teil(x,i+5);f('box',0,.1,[.28,1.1,.5],12);f('box',-.15,-1.5,[.95,2.1,.7],m);f('ball',.25,-2.7,[1.9,1.05,.75],m);f('box',-.15,-.65,[1.05,.45,.8],4)});
+        const f=teil(11,2);f('box',0,.1,[.28,1.1,.5],12);f('ball',0,-2.2,[3.4,3.6,1.6],3);f('box',0,-3.3,[3.6,.9,1.7],4);f('ball',0,-.5,[1,1,1],4)}
+      if(V=='wiege'&&b>.6){const X=1.6,Y=22,Z=2,a0=w;put('cyl',[X,23.8,Z],[.09,2.6,.09],0,4);for(let i=0;i<3;i++)put('box',[X,Y+.5,Z],[13,.24,.24],a0+i*Math.PI/3,12);
+        for(let i=0;i<6;i++){const a=a0+i*Math.PI/3,x=X+Math.cos(a)*6.3,z=Z-Math.sin(a)*6.3,l=2.4+(i%3)*1.2,y=Y-l-1+.12*Math.sin(w*4+i),f=(m,p,s,mat,yw=0,ro=0,tp=0)=>put(m,p,s,yw,mat,tp,ro);put('cyl',[x,Y-l/2+.3,z],[.07,l+.6,.07],0,4);
+          if(i%2==0){for(let j=0;j<5;j++){const e=j/5*TAU+TAU/4;f('leaf',[x+Math.cos(e)*1.05,y+Math.sin(e)*1.05,z],[1.5,2.3,.7],11,0,e-TAU/4,.97)}f('ball',[x,y,z],[1.9,1.9,.75],11)}
+          else if(i==1){f('ball',[x,y,z],[2.7,2.7,2.7],3);for(let j=0;j<18;j++){const e=j/18*TAU;f('box',[x+Math.cos(e)*2.2,y+Math.sin(e)*.5,z-Math.sin(e)*2.2],[.45,.16,.8],4,e)}}
+          else if(i==3){f('cyl',[x,y,z],[1.5,2.6,1.5],4);f('cyl',[x,y+2,z],[1.5,1.6,1.5],3,0,0,.95);f('ball',[x,y+.3,z+.7],[.7,.7,.3],16);for(const s of[0,2.1,4.2])f('box',[x+Math.cos(s)*.9,y-1.2,z-Math.sin(s)*.9],[.9,1.1,.2],3,s)}
+          else for(let j=0;j<13;j++){const e=(j-6)*.2,q=1-Math.abs(j-6)/7;f('ball',[x-Math.cos(e)*1.5+.6,y+Math.sin(e)*1.5,z],[.35+q*.9,.35+q*.9,.6+q*.3],4)}}}
       if(V=='bote'){this.bote(A,[-6.6,7,.4,6.3],t,1,-.3+.16*Math.sin(w*2),1);
         if(CITY[this.cn].anlass=='geb'&&b>.6){const X=7.83,Z=7.35,Y=22.6+.35*Math.sin(w*2),x=X+.7*Math.sin(w+.6),z=Z+.4*Math.cos(w),u=[x-X,Y-4.9-5,z-Z],l=Math.hypot(...u),n=Math.asin(clamp((x-X)/l,-1,1));put('ball',[x,Y,z],[9.6,11.3,9.6],0,3,0,-n);put('leaf',[x,Y-5.8,z],[1.1,1,1.1],0,3);put('cyl',[(x+X)/2,(Y-6.2+5)/2,(z+Z)/2],[.13,Y-11.2,.13],0,4,0,-n)}}
       return A}
