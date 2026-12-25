@@ -19,8 +19,10 @@ flowchart TD
 
 1. Build it in `src/scenes.js`, next to the others.
 2. Give it a name in `CN` and a group in `GR`, both in `src/app.js`.
-3. Give the robot a place in the list at the end of `src/scenes.js`: left/right, front/back and, if needed, height. At most half visible from the front, clear to see after turning.
+3. Give the robot a place in the list at the end of `src/scenes.js`: left/right, front/back and, if needed, height. At most half visible from the front, clear to see after turning. Scenes that already show the robot need none.
 4. Run `npm run build` and `npm test`. The test draws every scene and checks that the robot has a place.
+
+For an occasion instead of a city, set `anlass` in the scene. It picks the stamp, the greetings in other languages and the music without sleigh bells. `solo` leaves the plate empty and hides the guests.
 
 ## Change the link format
 

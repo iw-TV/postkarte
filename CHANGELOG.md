@@ -2,6 +2,13 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.8.0 (25 December 2026)
+
+### New
+
+- Cards for birthdays and to say thank you, three pictures each: a street party on the Hauptmarkt, a cake or a bunch of flowers, and the robot with a balloon or with flowers.
+- Each comes with its own text, greetings in eleven more languages, its own stamp and music without sleigh bells.
+
 ## 1.7.1 (25 December 2026)
 
 ### Fixed

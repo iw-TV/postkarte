@@ -14,6 +14,14 @@ Three tabs, from left to right. You see every change on the card at once.
 - **See the back:** tap the card.
 - **Change tabs:** swipe left or right.
 
+## Birthday and thank you
+
+![Six cards: birthday and thank you](../occasions.jpg)
+
+Both are in the picture list, three pictures each: a street party, a single object, or the robot. Small line, big word, message, stamp and music change with the picture. If you have already written your own message, it stays.
+
+The pictures without a city have no guests, so that field disappears.
+
 ## The handwritten notes
 
 ![A note points to the missing name, another one to the share button](img/notes.jpg)
