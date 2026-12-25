@@ -20,9 +20,16 @@ The part after the `#` is your card. Browsers keep that part to themselves and d
 
 **Not inside:** the photo on your stamp. It stays on your device, the stamp shows the tree instead.
 
-**Good to know:**
+## Valid for 24 hours
+
+The link contains the time it ends. When someone opens it, the page compares that time with the clock of their device and refuses expired cards.
+
+This is a check, not a lock. The text is packed, not encrypted, and no server can delete it. Someone with technical skill can still read the text from an old link, or change the time. Do not put secrets on a card.
+
+## Good to know
 
 - Anyone who has the link can read the card. Treat it like a real postcard.
+- The link is very long, because the card is inside it.
 - A link cannot be taken back or changed once it is sent. Make a new one instead.
 - The app you send it with can see the link, as with any message.
 - GitHub hosts the page and processes technical access data such as the IP address.
