@@ -176,3 +176,25 @@ Optional: the small line above the big word takes turns. It starts with the user
 ### Shaders on phones
 
 Do not use array constructors such as `vec2[12](...)` in GLSL. Some Mali drivers, for example in the Samsung Galaxy A51, reject them. Set the values one by one or pass them as uniforms.
+
+### Card as a link
+
+No server. Collect scene, build effect, guests, colour, language, texts, names, date and signature in one small object. Thin out the signature (drop points closer than 9 units unless the stroke bends by more than 18 degrees), store only differences. JSON, then deflate-raw through CompressionStream, then base64url, one leading character for the format. Put it behind the `#` of the link: browsers do not send that part to a server. When reading, accept only known scenes, effects and colours, and cut every text to its maximum length, because the link may come from a stranger. The photo on the stamp is left out, tell the sender so. Tell the sender that anyone with the link can read the card.
+
+Chat apps cannot see what is behind the `#`, so point the link at a tiny page (`/p/`) with an envelope as preview picture. It forwards to the card at once.
+
+### Envelope
+
+The recipient sees "Mail for {name}" and a closed envelope with the stamp as a seal and "from {name}" in handwriting, or the drawn signature. Two choices: open with music, open without sound. The tap is also what phones need before they allow sound. Then: flap folds back (0.5 s), card rises out at half size, envelope drops away while the card grows to full size and the scene starts to build. The button "open" becomes "send a card back", a second button "turn over" grows next to it. Sending back restores the reader's own draft and swaps the names. Never overwrite a draft the reader already had.
+
+### Hidden robot
+
+A small delivery robot with a letter, in cards sent as a link only. One hiding place per scene, at most half visible from the front, always clear to see after turning. A handwritten P.S. asks people to turn the picture. On a tap near his position, draw the scene once with and once without him and compare the pixels: he counts as found only if he is really visible. Found: he turns to the viewer and hops, a pen circle is drawn around him, the P.S. changes.
+
+### Handwritten notes
+
+Instead of a mascot or a tour: one short handwritten note with a drawn arrow at the place it is about. Turn the picture, name missing on the back, ready to send. Show a note after about a second, never while typing, never two at once, each only once per device. It leaves when the person does what it says or taps it. Work out the position from the real elements, so it fits every screen size.
+
+### Print
+
+Write the PDF by hand: two A4 pages, each with one JPEG (1200 x 1500) in the centre at 120 x 150 mm, plus eight crop marks. Centred on both pages, so front and back line up when printed on both sides.
