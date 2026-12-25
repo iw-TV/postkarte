@@ -217,38 +217,10 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await broken.context().close();
 }
 
-// Bote: hat in jedem Motiv ein Versteck. Verdeckt zählt nicht, nach dem Drehen lässt er sich antippen
-{
-  const page = await open(393, 700, 'en-US', false);
-  check('robot has a hiding place in every scene', await page.evaluate(() => [...document.querySelectorAll('#city option')].every(o => pc.bote(o.value)?.length >= 2)));
-  await page.selectOption('#city', 'trier');
-  await page.click('#gif'); await page.click('#oL');
-  await page.waitForSelector('#lk:not([hidden])');
-  const url = await page.inputValue('#lu');
-  await page.goto('about:blank'); await page.goto(url);
-  await page.waitForFunction(() => !!window.pc);
-  await page.click('#pq');
-  await page.waitForSelector('#post.s3');
-  await page.focus('#c');
-  const tap = async () => {
-    await page.waitForTimeout(1500);
-    const [x, y] = await page.evaluate(() => { const r = document.querySelector('#c').getBoundingClientRect(), [a, b] = pc.ort(); return [r.left + a / 600 * r.width, r.top + b / 750 * r.height]; });
-    await page.mouse.click(x, y); await page.waitForTimeout(1500);
-    return page.evaluate(() => document.querySelector('#pp').classList.contains('fund'));
-  };
-  check('hidden robot does not count', !(await tap()));
-  await page.click('#pz'); await page.waitForTimeout(500);
-  await page.focus('#c');
-  for (let i = 0; i < 21; i++) await page.keyboard.press('ArrowRight');
-  check('robot can be found', await tap());
-  await shot(page, `${shots}robot-found.png`);
-  await page.context().close();
-}
-
 // Notizen: eine nach der anderen, jede nur einmal; danach PDF zum Drucken
 {
   const page = await open(393, 739, 'de-DE');
-  const note = k => page.waitForSelector(`#nz button.${k}`, { timeout: 15000 }).then(() => true, () => false);
+  const note = k => page.waitForSelector(`#nz button.${k}`, { timeout: 90000 }).then(() => true, () => false);
   check('note: turn the picture', await note('dreh'));
   await page.click('#nz button');
   await page.waitForFunction(() => !document.querySelector('#nz button'));
@@ -357,6 +329,41 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.click('#hb');
   check('help still works without 3D', (await page.textContent('#leg')).length > 100);
   await context.close();
+}
+
+// Bote: hat in jedem Motiv ein Versteck. Verdeckt zählt nicht, nach dem Drehen lässt er sich antippen
+{
+  const page = await open(393, 700, 'en-US', false);
+  check('robot has a hiding place in every scene', await page.evaluate(() => [...document.querySelectorAll('#city option')].every(o => pc.bote(o.value)?.length >= 2)));
+  await page.selectOption('#city', 'trier');
+  await page.click('#gif'); await page.click('#oL');
+  await page.waitForSelector('#lk:not([hidden])');
+  const url = await page.inputValue('#lu');
+  await page.goto('about:blank'); await page.goto(url);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#pq');
+  await page.waitForSelector('#post.s3');
+  await page.focus('#c');
+  // Auf langsamen Rechnern dauert ein Bild Sekunden: warten, bis sich nach dem Drehen nichts mehr bewegt
+  const ruhig = async vorher => {
+    const ort = () => page.evaluate(() => pc.ort().map(Math.round).join());
+    if (vorher) for (let i = 0; i < 60 && await ort() === vorher; i++) await page.waitForTimeout(1000);
+    for (let i = 0, alt = ''; i < 30; i++) { const neu = await ort(); if (neu === alt) return neu; alt = neu; await page.waitForTimeout(3000); }
+  };
+  const tap = async () => {
+    const [x, y] = await page.evaluate(() => { const r = document.querySelector('#c').getBoundingClientRect(), [a, b] = pc.ort(); return [r.left + a / 600 * r.width, r.top + b / 750 * r.height]; });
+    await page.mouse.click(x, y);
+    return page.evaluate(() => document.querySelector('#pp').classList.contains('fund'));
+  };
+  const vorn = await ruhig();
+  check('hidden robot does not count', !(await tap()));
+  await page.click('#pz');
+  await page.focus('#c');
+  for (let i = 0; i < 21; i++) await page.keyboard.press('ArrowRight');
+  await ruhig(vorn);
+  check('robot can be found', await tap());
+  await shot(page, `${shots}robot-found.png`);
+  await page.context().close();
 }
 
 // 6. Mali-Grafikchips (viele Samsung-Handys) lehnen Array-Konstruktoren im Shader ab
