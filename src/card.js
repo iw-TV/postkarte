@@ -68,7 +68,7 @@ class Card{
   // Karte perspektivisch wenden: a 0 = vorn, PI = hinten
   compose(c,a,st,front,back){const k=this.k,th=KINDS[st.kind].th;c.setTransform(k,0,0,k,0,0);const cs=Math.cos(a),im=cs>=0?front:back;if(!im)return;
     if(Math.abs(cs)>.9999){c.drawImage(im,0,0,W,H);return}
-    c.fillStyle='#17161A';c.fillRect(0,0,W,H);const sn=Math.sin(a),pull=1-.2*Math.abs(sn),sg=cs>=0?1:-1,n=144,X=u=>{const s=pull/(1+u*sn*.2);return[W/2+u*cs*W/2*s,s]};
+    c.fillStyle=st.bote?'#93324C':'#17161A';c.fillRect(0,0,W,H);const sn=Math.sin(a),pull=1-.2*Math.abs(sn),sg=cs>=0?1:-1,n=144,X=u=>{const s=pull/(1+u*sn*.2);return[W/2+u*cs*W/2*s,s]};
     for(let i=0;i<n;i++){const u=-1+2*i/n,[x0,s0]=X(u),[x1]=X(u+2/n),src=sg>0?i/n:1-(i+1)/n,l=Math.min(x0,x1),w=Math.abs(x1-x0);if(w>.02)c.drawImage(im,src*im.width,0,im.width/n,im.height,l,H/2-H/2*s0,w+.6,H*s0)}
     c.globalAlpha=1}
   // Bild der Endlosschleife zum Zeitpunkt s (Sekunden)
