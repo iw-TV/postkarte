@@ -126,7 +126,7 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
 {
   const page = await open(360, 740, 'de-DE');
   await page.selectOption('#more', 'fr');
-  for (const [city, word, greeting, guests] of [['gebfest', 'Geburtstag', 'Joyeux anniversaire', true], ['torte', 'Geburtstag', 'Joyeux anniversaire', false], ['gebbote', 'Geburtstag', 'Joyeux anniversaire', false], ['dankfest', 'Dank', 'Merci beaucoup', true], ['strauss', 'Dank', 'Merci beaucoup', false], ['dankbote', 'Dank', 'Merci beaucoup', false]]) {
+  for (const [city, word, greeting, guests] of [['wiege', 'zur Geburt', 'Bienvenue au monde', false], ['leine', 'zur Geburt', 'Bienvenue au monde', false], ['mini', 'zur Geburt', 'Bienvenue au monde', false], ['gebfest', 'Geburtstag', 'Joyeux anniversaire', true], ['gebmuc', 'Geburtstag', 'Joyeux anniversaire', true], ['torte', 'Geburtstag', 'Joyeux anniversaire', false], ['gebbote', 'Geburtstag', 'Joyeux anniversaire', false], ['dankfest', 'Dank', 'Merci beaucoup', true], ['dankmuc', 'Dank', 'Merci beaucoup', true], ['strauss', 'Dank', 'Merci beaucoup', false], ['dankbote', 'Dank', 'Merci beaucoup', false]]) {
     await page.selectOption('#city', city);
     const r = await page.evaluate(() => { const s = pcstate(); return [s.msg, pc.greetAt(s, 5)[0], s.guest, document.querySelector('#guest').offsetParent !== null, document.documentElement.scrollWidth <= innerWidth]; });
     check(`occasion ${city}`, r[0].includes(word) && !/Weihnacht/.test(r[0]) && r[1] === greeting && r[3] === guests && (r[2] === 'none') === !guests && r[4], r.slice(1).join(' | '));
@@ -387,7 +387,7 @@ for (const [w, h] of [[393, 700], [320, 540], [1280, 700]]) {
 // Bote: hat in jedem Motiv ein Versteck. Verdeckt zählt nicht, nach dem Drehen lässt er sich antippen
 {
   const page = await open(393, 700, 'en-US', false);
-  check('robot has a hiding place in every scene', await page.evaluate(() => [...document.querySelectorAll('#city option')].every(o => /^(geb|dank)bote$/.test(o.value) || pc.bote(o.value)?.length >= 2)));
+  check('robot has a hiding place in every scene', await page.evaluate(() => [...document.querySelectorAll('#city option')].every(o => /^((geb|dank)bote|mini)$/.test(o.value) || pc.bote(o.value)?.length >= 2)));
   await page.selectOption('#city', 'trier');
   await page.click('#gif'); await page.click('#oL');
   await page.waitForSelector('#lk:not([hidden])');
