@@ -23,7 +23,8 @@ const parts = {
   '/*OFL*/': `${read(join(root, 'LICENSE'), 'utf8').trim()}\n\n\n${read(join(root, 'fonts', 'LICENSE.txt'), 'utf8')}`,
   '/*ENGINE*/': src('engine.js') + '\n' + src('scenes.js'),
   '/*CARD*/': src('card.js') + '\n' + src('greetings.js') + '\n' + src('video.js') + '\n' + src('music.js'),
-  '/*APP*/': src('app.js'),
+  '/*APP*/': ['link.js', 'pdf.js', 'post.js', 'notes.js', 'app.js'].map(src).join('\n'),
+  '/*BOTE*/': `data:image/webp;base64,${read(join(root, 'src', 'bote.webp')).toString('base64')}`,
 };
 let html = src('page.html');
 for (const [mark, text] of Object.entries(parts)) {
@@ -35,4 +36,11 @@ html = html.replace('</title>', `</title>\n${preview}`);
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist', 'index.html'), html);
 copyFileSync(join(root, 'docs', 'preview.jpg'), join(root, 'dist', 'preview.jpg'));
+// Kleine Zwischenseite für Kartenlinks: Messenger zeigen einen Umschlag als Vorschau, der Browser geht sofort weiter zur Karte
+mkdirSync(join(root, 'dist', 'p'), { recursive: true });
+copyFileSync(join(root, 'docs', 'envelope.jpg'), join(root, 'dist', 'p', 'envelope.jpg'));
+writeFileSync(join(root, 'dist', 'p', 'index.html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Post für dich · Mail for you</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta property="og:title" content="Post für dich · Mail for you"><meta property="og:description" content="Tippen und auspacken. Tap to open your postcard."><meta property="og:type" content="website"><meta property="og:image" content="${site}/p/envelope.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;min-height:100vh;background:#93324C}</style><script>location.replace('../' + (location.hash.length > 9 ? '#k=' + location.hash.slice(1) : ''))</script></head><body><noscript><p style="color:#fff;font:20px sans-serif;padding:24px">Bitte JavaScript einschalten, um die Karte zu öffnen. Please turn on JavaScript to open the card.</p></noscript></body></html>
+`);
 console.log(`dist/index.html: ${(html.length / 1024).toFixed(0)} KB`);

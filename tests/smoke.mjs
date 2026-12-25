@@ -136,6 +136,113 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.close();
 }
 
+// GIF, Video und Bild: Auch mit sehr langen Texten bleibt der Rand frei, und nichts vom Umschlag oder Boten kommt hinein
+{
+  const page = await open(360, 640, 'de-DE');
+  const edge = await page.evaluate(() => {
+    const long = 'Bürgermeister-Wolfgang-Straße', w = n => 'W'.repeat(n);
+    const paper = (c, x, y, wd, h) => { const d = c.getContext('2d').getImageData(x, y, wd, h).data; for (let i = 0; i < d.length; i += 4) if (d[i] < 236 || d[i + 1] < 236 || d[i + 2] < 232) return false; return true; };
+    pc.card.size(1);
+    return [[long + ' und Söhne', long + ' 123a\n54470 Bernkastel-Kues\nDeutschland', long + ' ' + long], [w(40), w(110), w(30)], ['https://example.com/' + 'a/'.repeat(10), 'x', 'y']].map(([an, adr, von]) => {
+      const st = { ...pcstate(), an, adr, von, cap: w(44), head: w(42), msg: 'Hallo {an},\n\n' + w(90) + ' https://example.com/' + 'pfad-'.repeat(20) };
+      const back = pc.card.back(st, 1), ok = paper(back, 575, 180, 25, 500) && paper(back, 0, 60, 26, 620) && paper(back, 362, 170, 14, 480);
+      const front = pc.card.front(st, { b: 1, t: .3, lit: 1 });
+      return ok && paper(front, 586, 700, 14, 50);
+    });
+  });
+  check('long texts stay on the card', edge.every(Boolean), edge.join(' '));
+  check('exports stay plain: no robot, no envelope', await page.evaluate(() => { const s = pcstate(); return s.bote === false && !s.bw && document.querySelector('#post').hidden; }));
+  await page.click('#gif');
+  await page.waitForTimeout(300);
+  check('share menu fits without scrolling', await page.evaluate(() => { const d = document.querySelector('#dlg'); return d.scrollHeight <= d.clientHeight + 1 && [...d.querySelectorAll('.opt b,.opt small')].every(e => e.scrollWidth <= e.clientWidth + 1); }));
+  await shot(page, `${shots}share.png`);
+  await page.context().close();
+}
+
+// Karte als Link: Umschlag öffnen, alles kommt an, der eigene Entwurf des Empfängers bleibt erhalten
+{
+  const page = await open(393, 700, 'de-DE');
+  await page.selectOption('#city', 'paris');
+  await page.selectOption('#guest', 'robots');
+  await page.evaluate(() => {
+    const set = (id, v) => { const e = document.querySelector(id); e.value = v; e.dispatchEvent(new Event('input')); };
+    set('#an', 'Zoë & Jürgen'); set('#von', 'Tobi'); set('#msg', 'Hallo Zoë & Jürgen,\n\n<b>schöne</b> Grüße 🎄 从特里尔'); set('#adr', 'Hauptmarkt 1\n54290 Trier');
+    pc.S.sig = [Array.from({ length: 300 }, (_, i) => [20 + i, 60 + 30 * Math.sin(i / 9), i * 8])]; pc.S.bg = '#1F5F66';
+  });
+  const sent = await page.evaluate(() => { const s = pcstate(); return JSON.stringify([s.kind, s.guest, s.lang, s.head, s.an, s.msg, s.cap, s.adr, s.von, s.bg, s.date, s.seed]); });
+  await page.click('#gif'); await page.click('#oL');
+  await page.waitForSelector('#lk:not([hidden])');
+  const url = await page.inputValue('#lu');
+  check('link stays short', url.length < 1300, `${url.length} characters`);
+  check('link dialog fits', await page.evaluate(() => { const d = document.querySelector('#dlg').getBoundingClientRect(); return d.top >= 0 && d.bottom <= innerHeight && [...document.querySelectorAll('#lk .b')].every(b => !b.offsetParent || b.scrollWidth <= b.clientWidth + 1); }));
+  await page.context().close();
+
+  for (const [w, h] of [[393, 700], [320, 540], [844, 390], [1280, 800]]) {
+    const to = await open(w, h, 'en-US');
+    await to.evaluate(() => { pc.S.ed = { en: { an: 'My own draft', msg: 'Keep me' } }; localStorage.setItem('postcard-builder-1', JSON.stringify({ ...pc.S, von: 'Me' })); });
+    await to.goto('about:blank'); await to.goto(url);
+    await to.waitForFunction(() => !!window.pc);
+    const got = await to.evaluate(() => { const s = pcstate(); return [JSON.stringify([s.kind, s.guest, s.lang, s.head, s.an, s.msg, s.cap, s.adr, s.von, s.bg, s.date, s.seed]), s.sig.flat().length]; });
+    check(`link brings the whole card (${w}x${h})`, got[0] === sent && got[1] > 20 && got[1] < 200, `${got[1]} signature points`);
+    const inside = () => to.evaluate(() => {
+      const box = q => document.querySelector(q).getBoundingClientRect(), card = box('#pk'), row = box('#px'), ps = box('#pt'), title = document.querySelector('#ph');
+      const open = document.querySelector('#post').className === 's3', out = [];
+      if (row.bottom > innerHeight + 1 || row.left < 0) out.push('buttons');
+      if (open && (card.top < 0 || card.bottom > ps.top + 1)) out.push('card');
+      if (open && ps.bottom > row.top + 1) out.push('P.S.');
+      if (!open && (title.scrollWidth > title.clientWidth + 2 || box('#pv').bottom > row.top)) out.push('envelope');
+      for (const b of document.querySelectorAll('#px button')) if (b.offsetParent && !b.inert && b.scrollWidth > b.clientWidth + 1) out.push(b.textContent);
+      return out;
+    });
+    check(`envelope closed ${w}x${h}`, (await inside()).length === 0, (await inside()).join(', '));
+    check('envelope names both', (await to.textContent('#ph')) === 'Post für Zoë & Jürgen');
+    if (w === 393) await shot(to, `${shots}envelope.png`);
+    await to.click('#pq');
+    await to.waitForSelector('#post.s3');
+    check(`card open ${w}x${h}`, (await inside()).length === 0, (await inside()).join(', '));
+    if (w === 393) await shot(to, `${shots}envelope-open.png`);
+    await to.click('#pz');
+    check('recipient can turn the card', await to.evaluate(() => document.querySelector('#c').isConnected && document.querySelector('#pk #c') !== null));
+    await to.click('#pa');
+    const back = await to.evaluate(() => [document.body.dataset.view, document.querySelector('#an').value, document.querySelector('#msg').value, pc.S.von, pc.S.city, !!document.querySelector('#stage #c'), location.hash].join('|'));
+    check('send a card back: names swapped, own draft kept', back === 'build|Tobi|Keep me|Me|haupt|true|#build', back);
+    await to.context().close();
+  }
+  const broken = await open(393, 700, 'de-DE');
+  await broken.goto('about:blank'); await broken.goto(url.slice(0, -40));
+  await broken.waitForFunction(() => !!window.pc);
+  check('broken link says so', (await broken.textContent('#ph')).includes('unvollständig'));
+  await broken.click('#pa');
+  check('broken link leads to the builder', await broken.isVisible('#steps'));
+  await broken.context().close();
+}
+
+// Notizen: eine nach der anderen, jede nur einmal; danach PDF zum Drucken
+{
+  const page = await open(393, 739, 'de-DE');
+  const note = k => page.waitForSelector(`#nz button.${k}`, { timeout: 90000 }).then(() => true, () => false);
+  check('note: turn the picture', await note('dreh'));
+  await page.click('#nz button');
+  await page.waitForFunction(() => !document.querySelector('#nz button'));
+  await page.click('#steps [data-s="2"]');
+  check('note: name missing', await note('name'));
+  check('note inside the screen', await page.evaluate(() => { const r = document.querySelector('#nz button').getBoundingClientRect(), t = document.querySelector('#steps').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= t.top + 4; }));
+  await shot(page, `${shots}note-name.png`);
+  await page.fill('#an', 'Lukas'); await page.fill('#von', 'Tobi');
+  await page.evaluate(() => document.activeElement.blur());
+  check('note: ready to send', await note('post'));
+  await page.evaluate(() => { delete pc.card.s.render; });
+  await page.click('#gif'); await page.click('#oD');
+  await page.waitForSelector('#done:not([hidden])');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#sv')]);
+  const pdf = readFileSync(await file.path(), 'latin1');
+  check('PDF has two pages', file.suggestedFilename().endsWith('.pdf') && pdf.startsWith('%PDF-1.4') && pdf.includes('/Count 2') && pdf.trimEnd().endsWith('%%EOF'), `${(pdf.length / 1024).toFixed(0)} KB`);
+  await page.click('#xx');
+  await page.reload(); await page.waitForFunction(() => !!window.pc); await page.waitForTimeout(1500);
+  check('notes do not come back', await page.evaluate(() => !document.querySelector('#nz button')));
+  await page.context().close();
+}
+
 // Tippen auf dem iPhone: Safari meldet die Tastatur nur über visualViewport und schiebt die Seite hoch
 {
   const context = await browser.newContext({ viewport: { width: 393, height: 745 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'de-DE', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1' });
@@ -222,6 +329,40 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.click('#hb');
   check('help still works without 3D', (await page.textContent('#leg')).length > 100);
   await context.close();
+}
+
+// Bote: hat in jedem Motiv ein Versteck. Verdeckt zählt nicht, nach dem Drehen lässt er sich antippen
+{
+  const page = await open(393, 700, 'en-US', false);
+  check('robot has a hiding place in every scene', await page.evaluate(() => [...document.querySelectorAll('#city option')].every(o => pc.bote(o.value)?.length >= 2)));
+  await page.selectOption('#city', 'trier');
+  await page.click('#gif'); await page.click('#oL');
+  await page.waitForSelector('#lk:not([hidden])');
+  const url = await page.inputValue('#lu');
+  await page.goto('about:blank'); await page.goto(url);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#pq');
+  await page.waitForSelector('#post.s3');
+  await page.evaluate(() => pc.dreh(0));
+  // Auf langsamen Rechnern dauert ein Bild Sekunden: warten, bis sich nach dem Drehen nichts mehr bewegt
+  const ruhig = async vorher => {
+    const ort = () => page.evaluate(() => pc.ort().map(Math.round).join());
+    if (vorher) for (let i = 0; i < 60 && await ort() === vorher; i++) await page.waitForTimeout(1000);
+    for (let i = 0, alt = ''; i < 12; i++) { const neu = await ort(); if (neu === alt) return neu; alt = neu; await page.waitForTimeout(3000); }
+  };
+  const tap = async () => {
+    const [x, y] = await page.evaluate(() => { const r = document.querySelector('#c').getBoundingClientRect(), [a, b] = pc.ort(); return [r.left + a / 600 * r.width, r.top + b / 750 * r.height]; });
+    await page.mouse.click(x, y);
+    return page.evaluate(() => document.querySelector('#pp').classList.contains('fund'));
+  };
+  const vorn = await ruhig();
+  check('hidden robot does not count', !(await tap()));
+  await page.click('#pz');
+  await page.evaluate(() => pc.dreh(-3.2));
+  await ruhig(vorn);
+  check('robot can be found', await tap());
+  await shot(page, `${shots}robot-found.png`);
+  await page.context().close();
 }
 
 // 6. Mali-Grafikchips (viele Samsung-Handys) lehnen Array-Konstruktoren im Shader ab

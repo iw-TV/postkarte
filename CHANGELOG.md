@@ -2,6 +2,24 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.6.0 (25 December 2026)
+
+### New
+
+- Send a card as a link. The recipient opens an envelope, the card comes out, with music if they like. They can turn the picture, read the back and send a card in return, with the names already swapped. The whole card is inside the link, nothing is stored online.
+- A little robot with a letter hides in every card sent as a link, in all 22 scenes. Turn the picture and tap him.
+- Export as PDF for printing: front and back on A4 with crop marks.
+- Handwritten notes in the builder point to the next step: turn the picture, add your name, send the card. Each one appears once and leaves when you follow it or tap it. You can bring them back under Help, Tech.
+
+### Better
+
+- The share menu is tidier: the link first, the four file types as tiles below it, without scrolling on common phones.
+- Help explains what is inside a link and which format fits.
+
+### Fixed
+
+- Long street names no longer run off the back of the card, and long addresses get more lines instead of losing the last ones. Very long names, captions and web addresses in the message now fit too, also in GIF and video.
+
 ## 1.5.1 (24 December 2026)
 
 ### Better

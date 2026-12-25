@@ -4,14 +4,33 @@
 
 [![Build, test, deploy](https://github.com/iw-TV/postkarte/actions/workflows/deploy.yml/badge.svg)](https://github.com/iw-TV/postkarte/actions/workflows/deploy.yml)
 
-Make animated postcards for friends and family: pick a scene, add a name and your signature, then export as GIF, MP4 or PNG. Made in Trier, Germany.
+Make animated postcards for friends and family: pick a scene, add a name and your signature, then send it as a link with an envelope to open, or export it as GIF, MP4, PNG or a PDF to print. Made in Trier, Germany.
 
 ![Three postcards: winter wonderland, how a robot sees Christmas, Christmas market in Trier](docs/preview.jpg)
 
 - 22 scenes: three views of Trier, the wine village Wehlen on the Moselle, an OB truck with vision control and gallery, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve, Lunar New Year and eleven cities, from New York to Tokyo, Shanghai and Beijing. Santa can fly over any of them.
 - English and German, for phone and desktop. Greetings in ten more languages, from French to Arabic, can take turns on the card.
+- A little robot hides in every card that is sent as a link. Turn the picture to find him.
 - One HTML file. No server, no account, no tracking. Texts, photos and signature stay in the browser.
 - 3D renderer (WebGL 2), GIF encoder, MP4 packer and music are written from scratch, without runtime dependencies.
+
+## Send it as a link
+
+![Three steps on a phone: a closed envelope, the card coming out of it, the card with the robot found](docs/link.jpg)
+
+The person you send it to taps the envelope, the card comes out, music plays if they want it. They can turn the picture, read the back and send a card in return.
+
+How it works without a server:
+
+1. The builder packs scene, texts, names and signature into a short text, usually 400 to 700 characters.
+2. That text goes behind the `#` of the link. Browsers never send this part to a server, so nothing is stored online.
+3. The page at the other end unpacks it and draws the card on the spot.
+
+Good to know: anyone who has the link can read the card. A photo you put on the stamp stays on your device and is not in the link. `/p/` is a tiny page that shows an envelope as preview in chat apps and then opens the card.
+
+## Print it
+
+Choose "PDF" under "Share" to get two A4 pages with the front and the back, 12 by 15 cm, with crop marks. Print at 100 %, on both sides, flipped on the long edge, and cut along the marks.
 
 ## Examples
 
@@ -35,11 +54,15 @@ npm test
 
 | File | What it does |
 | --- | --- |
-| `src/scenes.js` | The buildings and scenes. Add your own city here |
+| `src/scenes.js` | The buildings and scenes. Add your own city here, and a hiding place for the robot in the list at the end |
 | `src/engine.js` | 3D engine: materials, light, snow, build effects, guests |
 | `src/greetings.js` | Greetings in other languages. One line per language |
 | `src/card.js` | Front, back, stamp, GIF export |
 | `src/video.js`, `src/music.js` | MP4 export and the music |
+| `src/link.js` | Packs a card into a link and reads it again |
+| `src/post.js` | What the recipient sees: envelope, card, hidden robot |
+| `src/notes.js` | Handwritten hints in the builder, each shown once |
+| `src/pdf.js` | PDF for printing |
 | `src/app.js`, `src/page.html` | User interface, texts, help |
 | `scripts/build.mjs` | Puts everything into one file |
 | `REBUILD.md` | Prompt to rebuild the whole thing with any AI assistant |
