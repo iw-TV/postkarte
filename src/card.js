@@ -10,7 +10,8 @@ const today=()=>{const d=new Date,p=x=>String(x).padStart(2,'0');return`${p(d.ge
 // großes Wort: Stadtname oder eigenes Wort, längere Texte auf zwei Zeilen
 const words=st=>{const w=(st.word||'').trim().toUpperCase();if(!w)return CITY[st.kind].names[st.lang];const p=w.split(/\s+/);if(p.length<2)return[w];let b=1,m=1e9;for(let i=1;i<p.length;i++){const d=Math.max(p.slice(0,i).join(' ').length,p.slice(i).join(' ').length);if(d<m){m=d;b=i}}return[p.slice(0,b).join(' '),p.slice(b).join(' ')]};
 const W=600,H=750,B=16,BB=56,DUR=16.5;
-const T={front:.9,un:1.7,build:5.2,flip:8.2,back:8.9,flip2:15.8}; // Drehbuch der Endlosschleife in Sekunden
+const T={front:.9,un:1.7,build:5.2,flip:8.2,back:8.9,flip2:15.8}, // Drehbuch der Endlosschleife in Sekunden
+  TS={front:.4,un:1,build:2.4,flip:10.6,back:11.3,flip2:15.8},drehbuch=st=>st.show?.length?TS:T; // mit Drohnenshow bleibt die Vorderseite länger stehen, damit die Abfolge hineinpasst
 const px=(c,s,f,x,y,al='left',col)=>{c.font=f;c.textAlign=al;if(col)c.fillStyle=col;c.fillText(s,x,y)};
 const F={big:'800 {}px "Sofia Sans Extra Condensed"',txt:'{}px "Sofia Sans"',pen:'{}px "Reenie Beanie"'},font=(k,s,w)=>(w?w+' ':'')+F[k].replace('{}',s);
 class Card{
@@ -22,7 +23,7 @@ class Card{
     const bg=()=>{const a=this.bgc||=this.mk();a.width=IW*R;a.height=IH*R;const x=a.getContext('2d');x.scale(R,R);x.fillStyle=th.bg;x.fillRect(0,0,IW,IH);let g=x.createRadialGradient(IW/2,IH*.52,60,IW/2,IH*.52,IH*.72);g.addColorStop(0,'rgba(255,240,220,.17)');g.addColorStop(1,'rgba(0,0,10,.20)');x.fillStyle=g;x.fillRect(0,0,IW,IH);
       x.save();x.translate(IW/2,IH*.925);x.scale(1,.16);g=x.createRadialGradient(0,0,150,0,0,300);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-300,-300,600,600);x.restore();
       x.fillStyle=CITY[st.kind].big||th.big;x.globalAlpha=st.show?.length?.42:1;const ls=words(st),hh=ls.length>1?132:ls[0].length>8?196:256;ls.forEach((l,q)=>{if(!l)return;x.font=font('big',384);const tw=x.measureText(l).width,u=/[ÄÖÜ]/.test(l),cap=u?.905:.667,z=hh/(384*cap);x.save();x.translate(18,54+(q+1)*hh+q*10);x.scale((IW-36)/tw,z);x.fillText(l,0,0);x.restore()});return a};
-    const g=(this.s.motiv!=st.kind&&this.s.city(st.kind),this.s).render({eco:st.eco||0,w:Math.round(IW*R),h:Math.round(IH*R),kind:st.guest||'none',mode:st.mode??0,seed:st.seed%97,b:v.b,t:v.t,az:kd.az+nz*.2+(v.az||0),el:clamp(kd.el+(v.el||0),.06,1.2),sun:kd.sun*.8+nz*.3,sunH:.62,lit:v.lit,bote:st.bote?{p:CITY[st.kind].bote,w:st.bw||0}:null,show:st.show?.length?st.show:null,th,zoom:CITY[st.kind].zoom||.875,cy:CITY[st.kind].cy||18.3*.875/(CITY[st.kind].zoom||.875),bg,bgKey:st.kind+(st.show?.length?'d':'')+R+th.bg+words(st).join()});
+    const g=(this.s.motiv!=st.kind&&this.s.city(st.kind),this.s).render({eco:st.eco||0,w:Math.round(IW*R),h:Math.round(IH*R),kind:st.guest||'none',mode:st.mode??0,seed:st.seed%97,b:v.b,t:v.t,az:kd.az+nz*.2+(v.az||0),el:clamp(kd.el+(v.el||0),.06,1.2),sun:kd.sun*.8+nz*.3,sunH:.62,lit:v.lit,bote:st.bote?{p:CITY[st.kind].bote,w:st.bw||0}:null,show:st.show?.length?{plan:st.plan||drohnenPlan(st),p:v.sh??.3}:null,th,zoom:CITY[st.kind].zoom||.875,cy:CITY[st.kind].cy||18.3*.875/(CITY[st.kind].zoom||.875),bg,bgKey:st.kind+(st.show?.length?'d':'')+R+th.bg+words(st).join()});
     c.save();c.beginPath();c.rect(B,B,IW,IH);c.clip();c.imageSmoothingQuality='high';if(st.flip&&v.b<1){const a=Math.PI*(1-smooth(.62,.98,v.b));c.fillStyle=th.bg;c.fillRect(B,B,IW,IH);c.translate(W/2,B+IH/2);c.rotate(a);const z=1+.2*Math.abs(Math.sin(a));c.scale(z,z);c.translate(-W/2,-B-IH/2)}
     c.drawImage(g,B,B,IW,IH);c.restore();this.labels(c,st,v,IW,IH);c.save();c.beginPath();c.rect(B,B,IW,IH);c.clip();
     // Untertitel als Handschrift im Bild, schreibt sich beim Einschalten der Lichter
@@ -77,9 +78,9 @@ class Card{
     for(let i=0;i<n;i++){const u=-1+2*i/n,[x0,s0]=X(u),[x1]=X(u+2/n),src=sg>0?i/n:1-(i+1)/n,l=Math.min(x0,x1),w=Math.abs(x1-x0);if(w>.02)c.drawImage(im,src*im.width,0,im.width/n,im.height,l,H/2-H/2*s0,w+.6,H*s0)}
     c.globalAlpha=1}
   // Bild der Endlosschleife zum Zeitpunkt s (Sekunden)
-  frame(c,st,s){s%=DUR;const t=s/DUR,sw=Math.sin(t*TAU)*.27,un=1-smooth(T.front,T.un,s),b=s<T.un?un:clamp((s-T.un)/(T.build-T.un)),lit=s<T.front?1:st.mode==10?(s<T.un?1-smooth(T.front,T.un,s):smooth(T.un+.2,T.build+.9,s)):s<T.un?0:smooth(T.build-.3,T.build+1.1,s);
+  frame(c,st,s){s%=DUR;const T=drehbuch(st),t=s/DUR,sh=s<T.un?.9999:clamp((s-T.build+.35)/(T.flip-T.build+.6)),sw=Math.sin(t*TAU)*.27,un=1-smooth(T.front,T.un,s),b=s<T.un?un:clamp((s-T.un)/(T.build-T.un)),lit=s<T.front?1:st.mode==10?(s<T.un?1-smooth(T.front,T.un,s):smooth(T.un+.2,T.build+.9,s)):s<T.un?0:smooth(T.build-.3,T.build+1.1,s);
     const a=s<T.flip?0:s<T.flip2?Math.PI*smooth(T.flip,T.back,s):Math.PI*(1+smooth(T.flip2,DUR,s));const cs=Math.cos(a);
-    const fr=cs>=0?this.front(st,{b,t,az:sw,lit,gr:greetAt(st,s)}):null,bk=cs<0?this.back(st,s<T.flip2?clamp((s-T.back+.3)/2.4):1):null;this.compose(c,a,st,fr,bk)}
+    const fr=cs>=0?this.front(st,{b,t,sh,az:sw,lit,gr:greetAt(st,s)}):null,bk=cs<0?this.back(st,s<T.flip2?clamp((s-T.back+.3)/2.4):1):null;this.compose(c,a,st,fr,bk)}
 }
 // Unterschrift: Striche als Punkte [x,y,zeit]; schnelle Züge werden dünner, p = gezeichneter Anteil
 function drawSig(c,sig,x,y,w,h,p,col,lw){let a=1e9,b=1e9,d=-1e9,e=-1e9,n=0;for(const s of sig)for(const q of s){a=Math.min(a,q[0]);d=Math.max(d,q[0]);b=Math.min(b,q[1]);e=Math.max(e,q[1]);n++}

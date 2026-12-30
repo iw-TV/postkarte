@@ -2,6 +2,18 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.11.0 (31 December 2026)
+
+### New
+
+- Drone show with a story: a sequence of up to six steps, each one a text, an emoji, the place on your card or New Year greetings in several languages. Pick a ready-made sequence or build your own: tap a step to change, move or remove it.
+- The place step: a globe turns to where your card is from, a pin drops, and a rocket takes off from there.
+
+### Better
+
+- New Year pictures are at the top of the list.
+- With a drone show, the front of the card stays longer in GIF and video, so the whole sequence fits.
+
 ## 1.10.0 (30 December 2026)
 
 ### New

@@ -24,14 +24,25 @@ Seven pictures: Hauptmarkt, cathedral and Porta Nigra in Trier, Luxembourg with 
 
 Five pictures: a winter village, the Porta Nigra, Luxembourg, the Moselle loop and the Saar loop. The fireworks differ from place to place.
 
-![Four drone shows: pig, heart, rocket and globe](../drones.jpg)
+![Four steps of a drone show: globe with a pin, a number, an emoji, a text](../drones.jpg)
 
 Under the picture list you choose what happens in the sky:
 
 - **Fireworks**, or
-- **Drone show**: tap up to three emojis. The drones fly them one after another. The field with the plus takes any other emoji from your keyboard.
+- **Drone show**: lights that form pictures and words, one after another.
 
- To change the big word FROHES 2027, type your own under Extras, "Big word".
+Four sequences are ready to use: From here, Countdown, Around the world, Pictures only. To build your own, tap one of the small fields below. Each field is a step:
+
+| Step | What the drones show |
+| --- | --- |
+| **Text** | Up to 24 characters, for example a name |
+| **Emoji** | One from the list, or any other from your keyboard |
+| **Place** | A globe turns to the place on your card, a pin drops, a rocket takes off |
+| **Greetings** | Happy New Year in several languages |
+
+With the arrows you move a step forward or back. The field with the plus adds one, up to six.
+
+To change the big word FROHES 2027, type your own under Extras, "Big word".
 
 ## New baby
 

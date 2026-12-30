@@ -170,7 +170,14 @@ Set every gain node to 0 when you create it, before the first automation. Otherw
 
 ### Drone show
 
-As an alternative to fireworks. Draw an emoji with the system font on a small canvas, lay a grid over it and place one light per grid point with the average colour, at most 440. Leave dark points out, so eyes and outlines appear. Several emojis take turns: about a third of the time flying to the next picture, two thirds standing still. Stagger the drones and let them leave the plane on the way. Dim the big word behind them. Pick up to three from a small set, plus a field for any emoji.
+As an alternative to fireworks: a sequence of up to six steps, each a text, an emoji, a globe or greetings in several languages. Every step becomes a list of lights with position and colour, then one function flies from list to list.
+
+- Emoji: draw it with the system font on a small canvas, lay a grid over it, one light per grid point with the average colour, at most 440. Leave dark points out, so eyes and outlines appear.
+- Text: rasterise every letter on its own, aligned to the grid, so equal letters look equal. Two lines if possible, short words larger.
+- Globe: lights evenly on the visible half of a sphere, land green and sea blue from a 2 degree land map (Natural Earth). It turns to the place of the card, a pin drops and bounces, a rocket takes off from there.
+- Change of picture: stagger the lights and let them leave the plane on the way. Dim the big word behind them.
+- The editor shows the steps as a row of small fields. A tap opens a window for one step, and the card flies only this step while it is open. Offer ready-made sequences first.
+- GIF and video: keep the front visible for about eight seconds so the sequence fits, and shorten the back.
 
 ### Photo on the stamp
 

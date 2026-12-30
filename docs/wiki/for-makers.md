@@ -6,6 +6,7 @@ Setup and the list of files are in the [main README](../../README.md#work-on-it)
 
 ```mermaid
 flowchart TD
+  D[drones.js: drone show] --> E
   S[scenes.js: buildings] --> E[engine.js: draws in 3D]
   E --> C[card.js: front and back]
   C --> B[app.js: builder]
@@ -22,7 +23,7 @@ flowchart TD
 3. Give the robot a place in the list at the end of `src/scenes.js`: left/right, front/back and, if needed, height. At most half visible from the front, clear to see after turning. Scenes that already show the robot need none.
 4. Run `npm run build` and `npm test`. The test draws every scene and checks that the robot has a place.
 
-For New Year's Eve in an existing place, copy the line of `nytrier`: `wie` names the scene to reuse, `feuer` lists the rockets with place, start time, colour, size and shape. For hills and rivers, add a height function to `HOEHE` and set `gelaende`.
+For New Year's Eve in an existing place, copy the line of `nytrier`: `wie` names the scene to reuse, `feuer` lists the rockets with place, start time, colour, size and shape. For hills and rivers, add a height function to `HOEHE` and set `gelaende`. For the drone show, `platz` holds latitude and longitude, `gruss` the greeting from there and `droh` the height of the lights.
 
 For something that moves, such as a boat, wrap its parts in `k.mobil('name', () => { ... })` and add its timetable to `FAHRT`. It must be back at its start after one loop.
 
