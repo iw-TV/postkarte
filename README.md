@@ -84,8 +84,12 @@ Every pull request is built and tested in a real browser. Every change on `main`
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
+## Contact
+
+Tobias Vatheuer, Munich: [LinkedIn](https://de.linkedin.com/in/tobias-vatheuer-aa22851a0). A private project, not connected to my employer.
+
 ## License
 
-Code, prompt and music: MIT, see [LICENSE](LICENSE). Land map of the globe: made with [Natural Earth](https://www.naturalearthdata.com/), public domain. Fonts in `fonts/`: SIL Open Font License 1.1, see [fonts/LICENSE.txt](fonts/LICENSE.txt).
+Code, prompt and music: MIT, see [LICENSE](LICENSE). Fonts and other parts by third parties keep their own licences, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-Vibe coded with Claude Opus 5.6.
+Vibe coded with Claude Opus 5.6. Pictures and films are drawn by the code, not by an image generator.
