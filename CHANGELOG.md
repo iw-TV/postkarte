@@ -11,6 +11,7 @@ All notable changes to the postcard builder. Newest version first.
 
 ### Better
 
+- New Year pictures are at the top of the list.
 - With a drone show, the front of the card stays longer in GIF and video, so the whole sequence fits.
 
 ## 1.10.0 (30 December 2026)
