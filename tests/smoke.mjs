@@ -189,26 +189,40 @@ for (const [w, h, locale] of [[393, 674, 'de-DE'], [360, 640, 'en-US'], [320, 54
   await context.close();
 }
 
-// Drohnenshow: nur an Silvester, Auswahl bis zu drei, eigenes Emoji, kommt über den Link an
+// Drohnenshow: nur an Silvester, eigener Ablauf aus Text, Emoji, Ort und Grüßen, kommt über den Link an
 {
   const page = await open(360, 640, 'de-DE');
   check('no sky choice at Christmas', !(await page.isVisible('#show')));
   await page.selectOption('#city', 'nytrier');
-  check('fireworks by default', await page.isVisible('#show') && !(await page.isVisible('#emos')) && await page.evaluate(() => pcstate().show === null));
+  check('fireworks by default', await page.isVisible('#show') && !(await page.isVisible('#seq')) && await page.evaluate(() => pcstate().show === null));
   await page.click('#show [data-w="1"]');
-  await page.click('#emos [data-z="🚀"]'); await page.click('#emos [data-z="🐷"]');
-  await page.fill('#emo', 'abc👨‍👩‍👧');
   const show = () => page.evaluate(() => pcstate().show.join(' '));
-  check('drones: last three pictures count', await show() === '🚀 🐷 👨‍👩‍👧', await show());
-  check('drones: letters are refused', await page.inputValue('#emo') === '👨‍👩‍👧');
+  check('drones: default sequence starts at the place', await show() === '@ort t:Grüße aus Trier 🍀 🥂 t:2027', await show());
   check('drones: layout', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#c').clientHeight > 150 && document.querySelector('#show').getBoundingClientRect().bottom < document.querySelector('#b1').getBoundingClientRect().top));
+  await page.click('#seq [data-i="1"]');
+  await page.fill('#dti', 'Prost Lukas');
+  check('drones: only the open step flies', await show() === 't:Prost Lukas', await show());
+  const fits = () => page.evaluate(() => { const d = document.querySelector('#dd'); return d.scrollHeight <= d.clientHeight + 1 && [...d.querySelectorAll('button')].every(b => !b.offsetParent || b.scrollWidth <= b.clientWidth + 1); });
+  check('drones: step window fits', await fits());
+  await page.click('#dvor');
+  await page.click('#dok');
+  await page.click('#seq [data-i="2"]');
+  await page.fill('#emo', 'abc👨‍👩‍👧');
+  check('drones: letters are no emoji', await page.inputValue('#emo') === '👨‍👩‍👧' && await fits());
+  await shot(page, `${shots}drones-step.png`);
+  await page.click('#dok');
+  await page.click('#seq [data-i="4"]'); await page.click('#dweg');
+  await page.click('#seq [data-i="neu"]'); await page.click('#dart [data-a="gruss"]'); await page.click('#dok');
+  const mine = 't:Prost Lukas @ort 👨‍👩‍👧 🥂 @gruss';
+  check('drones: own sequence', await show() === mine && await page.inputValue('#abl') === 'eigen', await show());
+  check('drones: greetings and globe have lights', await page.evaluate(() => { const l = pc.plan(pcstate()); return l.length === 8 && l.every(x => x.f.n > 60 && x.f.n < 760); }), await page.evaluate(() => pc.plan(pcstate()).map(x => x.f.n).join()));
   await shot(page, `${shots}drones.png`);
   await page.click('#gif'); await page.click('#oL');
   await page.waitForSelector('#lk:not([hidden])');
   const url = await page.inputValue('#lu');
   await page.goto('about:blank'); await page.goto(url);
   await page.waitForFunction(() => !!window.pc);
-  check('drones arrive with the link', await show() === '🚀 🐷 👨‍👩‍👧', await show());
+  check('drones arrive with the link', await show() === mine, await show());
   await page.context().close();
 }
 

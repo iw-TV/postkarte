@@ -12,7 +12,7 @@ Make animated postcards for friends and family: pick a scene, add a name and you
 
 ![Three postcards: winter wonderland, how a robot sees Christmas, Christmas market in Trier](docs/preview.jpg)
 
-- 40 scenes: three for a new baby (cradle with a mobile, washing line, the robot with a little one), eight for birthdays and thank-yous (street party in Trier or Munich, cake, flowers, a robot with a balloon), three views of Trier, the wine village Wehlen on the Moselle, the river loops of Moselle and Saar, an OB truck with vision control and gallery, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve in five places, Lunar New Year and twelve cities, from Luxembourg and New York to Tokyo, Shanghai and Beijing. Santa can fly over any of them. New Year cards come with fireworks or a drone show that flies the emojis you pick.
+- 40 scenes: three for a new baby (cradle with a mobile, washing line, the robot with a little one), eight for birthdays and thank-yous (street party in Trier or Munich, cake, flowers, a robot with a balloon), three views of Trier, the wine village Wehlen on the Moselle, the river loops of Moselle and Saar, an OB truck with vision control and gallery, winter wonderland, how a robot sees Christmas, a football match under floodlights, a winter village, New Year's Eve in five places, Lunar New Year and twelve cities, from Luxembourg and New York to Tokyo, Shanghai and Beijing. Santa can fly over any of them. New Year cards come with fireworks or a drone show that you direct yourself: texts, emojis, greetings in several languages, and a globe with a pin and a rocket for the place on your card.
 - English and German, for phone and desktop. Greetings in ten more languages, from French to Arabic, can take turns on the card.
 - A little robot hides in every card that is sent as a link. Turn the picture to find him.
 - One HTML file. No server, no account, no tracking. Texts, photos and signature stay in the browser.
@@ -66,6 +66,7 @@ npm test
 
 | File | What it does |
 | --- | --- |
+| `src/drones.js` | The drone show: turns texts, emojis and a globe into lights |
 | `src/scenes.js` | The buildings and scenes. Add your own city here, and a hiding place for the robot in the list at the end |
 | `src/engine.js` | 3D engine: materials, light, snow, build effects, guests |
 | `src/greetings.js` | Greetings in other languages. One line per language |
@@ -85,6 +86,6 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-Code, prompt and music: MIT, see [LICENSE](LICENSE). Fonts in `fonts/`: SIL Open Font License 1.1, see [fonts/LICENSE.txt](fonts/LICENSE.txt).
+Code, prompt and music: MIT, see [LICENSE](LICENSE). Land map of the globe: made with [Natural Earth](https://www.naturalearthdata.com/), public domain. Fonts in `fonts/`: SIL Open Font License 1.1, see [fonts/LICENSE.txt](fonts/LICENSE.txt).
 
 Vibe coded with Claude Opus 5.6.

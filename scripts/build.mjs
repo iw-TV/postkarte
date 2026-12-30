@@ -21,7 +21,7 @@ const parts = {
   '/*FONTS*/': fonts,
   '/*MD*/': read(join(root, 'REBUILD.md'), 'utf8'),
   '/*OFL*/': `${read(join(root, 'LICENSE'), 'utf8').trim()}\n\n\n${read(join(root, 'fonts', 'LICENSE.txt'), 'utf8')}`,
-  '/*ENGINE*/': src('engine.js') + '\n' + src('scenes.js'),
+  '/*ENGINE*/': src('drones.js') + '\n' + src('engine.js') + '\n' + src('scenes.js'),
   '/*CARD*/': src('card.js') + '\n' + src('greetings.js') + '\n' + src('video.js') + '\n' + src('music.js'),
   '/*APP*/': ['link.js', 'pdf.js', 'post.js', 'notes.js', 'app.js'].map(src).join('\n'),
   '/*BOTE*/': `data:image/webp;base64,${read(join(root, 'src', 'bote.webp')).toString('base64')}`,

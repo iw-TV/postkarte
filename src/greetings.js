@@ -15,9 +15,11 @@ const GREET={
   nl:['Nederlands','Fijne feestdagen','Gelukkig Nieuwjaar','Fijne verjaardag','Hartelijk dank','Welkom op de wereld'],
 };
 const WORLD=['fr','ar','es','tr','it','pl','uk','zh']; // Auswahl für „Mehrere im Wechsel“
+// Drohnenshow, Schritt „Grüße“: erst die eigene Sprache, dann drei bis vier andere. In Luxemburg beginnt es auf Luxemburgisch
+const grussFolge=st=>[...(/lux/.test(st.kind)?['Schéint neit Joer']:[]),...[st.lang,...(GREET[st.more]?[st.more]:[]),st.lang=='de'?'en':'de','fr','es','zh'].filter((k,i,a)=>a.indexOf(k)==i).slice(0,/lux/.test(st.kind)?3:4).map(k=>GREET[k][2])];
 // Welche Zeilen im Wechsel stehen: zuerst die eigene, danach die Grüße
 const greets=st=>{const l=st.more=='all'?[st.lang=='de'?'en':'de',...WORLD]:GREET[st.more]?[st.more]:[],n={geb:3,dank:4,kind:5}[CITY[st.kind].anlass]||(CITY[st.kind].jahr||st.kind=='lunar'?2:1);return[st.head,...l.map(k=>GREET[k][n])]};
 // In der Karte: gleichmäßig bis zum Umdrehen verteilt. s = Sekunde der Schleife. Ergebnis: [Text, Deckkraft]
-const greetAt=(st,s)=>{const g=greets(st);if(g.length<2||s<T.un||s>=T.back)return[st.head,1];const d=(T.flip-T.un)/(g.length-1),k=Math.min(g.length-2,Math.floor((s-T.un)/d)),u=s-T.un-k*d;return[g[k+1],Math.min(1,u/.16,k==g.length-2?1:(d-u)/.12)]};
+const greetAt=(st,s)=>{const g=greets(st),T=drehbuch(st);if(g.length<2||s<T.un||s>=T.back)return[st.head,1];const d=(T.flip-T.un)/(g.length-1),k=Math.min(g.length-2,Math.floor((s-T.un)/d)),u=s-T.un-k*d;return[g[k+1],Math.min(1,u/.16,k==g.length-2?1:(d-u)/.12)]};
 // In der Vorschau: läuft ruhig weiter
 const greetLive=(st,s)=>{const g=greets(st);if(g.length<2)return[st.head,1];const d=1.7,k=Math.floor(s/d)%g.length,u=s%d;return[g[k],Math.min(1,u/.2,(d-u)/.16)]};
