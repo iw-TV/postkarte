@@ -2,6 +2,27 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.10.0 (30 December 2026)
+
+### New
+
+- Three scenes from the region: Luxembourg with the Adolphe Bridge, a tram, the cathedral and the Gëlle Fra, the Moselle loop at Bremm with the ruins of Stuben Abbey, and the Saar loop at Mettlach with the treetop walk.
+- New Year's Eve in four more places: Porta Nigra, Luxembourg, Moselle loop and Saar loop. Each has its own fireworks with weeping willows and rings, its own colours and its own text.
+
+- Drone show: on every New Year card you choose between fireworks and drones. Pick up to three emojis, or type your own, and 440 drones fly them one after another.
+- More things move: the excursion boat in Wehlen sails under the bridge, the ferry in Sydney crosses the harbour and the big wheel in Brisbane turns. In the new scenes the tram and the boats move too.
+
+### Better
+
+- Buttons in all windows have the same width, a calm background and the main button at the bottom.
+- Sleigh bells in the music are soft metal tones instead of noise.
+
+### Fixed
+
+- Buttons in the share window no longer overlap on phones.
+- Music no longer crackles. The melody itself had small clicks in it, and on phones the 3D picture could starve the sound. It now plays as a finished sound file.
+- The main button no longer slips below the edge of the "Your card is ready" window on common phones.
+
 ## 1.9.0 (25 December 2026)
 
 ### New

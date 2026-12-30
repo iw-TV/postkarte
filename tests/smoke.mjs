@@ -151,6 +151,67 @@ for (const [name, w, h, locale] of [['iphone', 393, 739, 'en-US'], ['iphone-de',
   await page.close();
 }
 
+// Musik: keine Knackser in der Melodie, und sie läuft wirklich als Tondatei
+{
+  const page = await browser.newPage();
+  await page.addInitScript(flatScene);
+  await page.addInitScript(() => { const A = window.Audio; window.Audio = function () { return window.sound = new A(); }; });
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  const click = await page.evaluate(async () => { const { pcm } = await pc.music(48000); let m = 0; for (const d of pcm) for (let i = 2; i < d.length; i++) m = Math.max(m, Math.abs(d[i] - 2 * d[i - 1] + d[i - 2])); return m; });
+  check('music has no clicks', click < .1, click.toFixed(3));
+  await page.click('#mu');
+  const plays = await page.waitForFunction(() => window.sound && !sound.paused && sound.duration > 30 && sound.currentTime > .3, null, { timeout: 60000 }).then(() => true, () => false);
+  await page.click('#mu');
+  check('music plays and stops', plays && await page.evaluate(() => sound.paused));
+  await page.close();
+}
+
+// Knöpfe in Fenstern auf dem Handy, wo auch „Teilen“ erscheint: nichts überlappt, nichts ist breiter als sein Knopf
+for (const [w, h, locale] of [[393, 674, 'de-DE'], [360, 640, 'en-US'], [320, 540, 'de-DE']]) {
+  const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, locale, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  page.setDefaultTimeout(180000);
+  await page.addInitScript(flatScene);
+  await page.addInitScript(() => { navigator.share = async () => {}; });
+  await page.goto(page_);
+  await page.waitForFunction(() => !!window.pc);
+  await page.click('#gif'); await page.click('#oL');
+  await page.waitForSelector('#lk:not([hidden])');
+  const bad = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('#lk .b,#lk .lk')].filter(e => e.offsetParent), box = all.map(e => e.getBoundingClientRect()), out = all.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
+    if (all.length < 4) out.push('button missing');
+    box.forEach((a, i) => box.slice(i + 1).forEach(b => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push('overlap'); }));
+    return out;
+  });
+  check(`share buttons ${w}x${h}`, bad.length === 0, bad.join(', '));
+  if (w === 393) await shot(page, `${shots}share-link.png`);
+  await context.close();
+}
+
+// Drohnenshow: nur an Silvester, Auswahl bis zu drei, eigenes Emoji, kommt über den Link an
+{
+  const page = await open(360, 640, 'de-DE');
+  check('no sky choice at Christmas', !(await page.isVisible('#show')));
+  await page.selectOption('#city', 'nytrier');
+  check('fireworks by default', await page.isVisible('#show') && !(await page.isVisible('#emos')) && await page.evaluate(() => pcstate().show === null));
+  await page.click('#show [data-w="1"]');
+  await page.click('#emos [data-z="🚀"]'); await page.click('#emos [data-z="🐷"]');
+  await page.fill('#emo', 'abc👨‍👩‍👧');
+  const show = () => page.evaluate(() => pcstate().show.join(' '));
+  check('drones: last three pictures count', await show() === '🚀 🐷 👨‍👩‍👧', await show());
+  check('drones: letters are refused', await page.inputValue('#emo') === '👨‍👩‍👧');
+  check('drones: layout', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#c').clientHeight > 150 && document.querySelector('#show').getBoundingClientRect().bottom < document.querySelector('#b1').getBoundingClientRect().top));
+  await shot(page, `${shots}drones.png`);
+  await page.click('#gif'); await page.click('#oL');
+  await page.waitForSelector('#lk:not([hidden])');
+  const url = await page.inputValue('#lu');
+  await page.goto('about:blank'); await page.goto(url);
+  await page.waitForFunction(() => !!window.pc);
+  check('drones arrive with the link', await show() === '🚀 🐷 👨‍👩‍👧', await show());
+  await page.context().close();
+}
+
 // GIF, Video und Bild: Auch mit sehr langen Texten bleibt der Rand frei, und nichts vom Umschlag oder Boten kommt hinein
 {
   const page = await open(360, 640, 'de-DE');

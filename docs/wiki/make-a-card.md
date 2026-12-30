@@ -14,6 +14,25 @@ Three tabs, from left to right. You see every change on the card at once.
 - **See the back:** tap the card.
 - **Change tabs:** swipe left or right.
 
+## Trier, Luxembourg, Moselle and Saar
+
+![Four cards: Luxembourg, Moselle loop, Saar loop, New Year's Eve at the Porta Nigra](../region.jpg)
+
+Seven pictures: Hauptmarkt, cathedral and Porta Nigra in Trier, Luxembourg with the Adolphe Bridge, the Moselle loop at Bremm, Wehlen, and the Saar loop at Mettlach.
+
+## New Year's Eve
+
+Five pictures: a winter village, the Porta Nigra, Luxembourg, the Moselle loop and the Saar loop. The fireworks differ from place to place.
+
+![Four drone shows: pig, heart, rocket and globe](../drones.jpg)
+
+Under the picture list you choose what happens in the sky:
+
+- **Fireworks**, or
+- **Drone show**: tap up to three emojis. The drones fly them one after another. The field with the plus takes any other emoji from your keyboard.
+
+ To change the big word FROHES 2027, type your own under Extras, "Big word".
+
 ## New baby
 
 ![New baby: cradle, washing line, robot with little one, and the street party in Munich](../new-baby.jpg)
