@@ -2,6 +2,13 @@
 
 All notable changes to the postcard builder. Newest version first.
 
+## 1.11.1 (31 December 2026)
+
+### Fixed
+
+- Your own emoji for the drone show: the page now says where the emojis are on the keyboard. Before, letters were refused without a word.
+- While you type on a phone, the window for a step moves above the keyboard and shows only what you need.
+
 ## 1.11.0 (31 December 2026)
 
 ### New

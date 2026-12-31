@@ -400,6 +400,25 @@ for (const [w, h] of [[393, 700], [320, 540], [1280, 700]]) {
     await page.waitForFunction(() => !document.body.classList.contains('tippt'));
   }
   check('iPhone layout returns after typing', await page.evaluate(() => !document.body.style.height && document.querySelector('.bar').getBoundingClientRect().bottom <= innerHeight + 1));
+  // Drohnen-Schritt: Das Fenster steht über der Tastatur, Buchstaben führen zum Hinweis
+  await page.click('#steps [data-s="1"]');
+  await page.selectOption('#city', 'newyear');
+  await page.click('#show [data-w="1"]');
+  await page.click('#seq [data-i="neu"]');
+  for (const id of ['emo', 'dti']) {
+    await page.click(`#dart [data-a="${id === 'emo' ? 'emoji' : 'text'}"]`);
+    await page.click('#' + id);
+    await page.evaluate(() => keyboard(420, 0));
+    const over = await page.waitForFunction(i => { const d = document.querySelector('#dd').getBoundingClientRect(), f = document.querySelector('#' + i).getBoundingClientRect(), o = document.querySelector('#dok').getBoundingClientRect(); return d.top >= 0 && o.bottom <= 325 && f.width > 200 && f.bottom < o.top; }, id, { timeout: 20000 }).then(() => true, () => false);
+    if (id === 'emo') {
+      await page.keyboard.type('h');
+      check('letters in the emoji field lead to a hint', await page.evaluate(() => document.querySelector('#emo').value === '' && document.querySelector('#dhi').matches('.falsch') && /Smiley/.test(document.querySelector('#dhi').textContent)));
+      await shot(page, `${shots}iphone-emoji.png`);
+    }
+    check(`drone step stays above the keyboard (${id})`, over);
+    await page.evaluate(() => { document.activeElement.blur(); keyboard(745, 0); });
+    await page.waitForFunction(() => !document.querySelector('#dd').matches('.tast'));
+  }
   await context.close();
 }
 
