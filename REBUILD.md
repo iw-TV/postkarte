@@ -179,6 +179,10 @@ As an alternative to fireworks: a sequence of up to six steps, each a text, an e
 - The editor shows the steps as a row of small fields. A tap opens a window for one step, and the card flies only this step while it is open. Offer ready-made sequences first.
 - GIF and video: keep the front visible for about eight seconds so the sequence fits, and shorten the back.
 
+### Drawings on the stamp
+
+Every scene has its own small drawing in cream with one golden detail on the card colour, drawn with 2D canvas paths: gate, bridge, grapes, river loop, robot, football, camera, church towers, lantern, fireworks and so on. Offer the matching one first, then four others and the own photo.
+
 ### Photo on the stamp
 
 After picking a photo, open a crop dialog: fixed frame in the stamp's ratio 88:106, drag to move, pinch or slider to zoom from 1 to 5, live preview of the finished stamp, buttons Cancel, Other photo, Use this crop. The photo never leaves the browser.

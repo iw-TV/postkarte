@@ -18,7 +18,7 @@ The part after the `#` is your card. Browsers keep that part to themselves and d
 
 **Inside the link:** scene, texts, names, address, date and signature.
 
-**Not inside:** the photo on your stamp. It stays on your device, the stamp shows the tree instead.
+**Not inside:** the photo on your stamp. It stays on your device, the stamp shows a drawing instead.
 
 ## Valid for 24 hours
 

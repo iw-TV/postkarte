@@ -189,6 +189,28 @@ for (const [w, h, locale] of [[393, 674, 'de-DE'], [360, 640, 'en-US'], [320, 54
   await context.close();
 }
 
+// Briefmarke: jedes Motiv hat sein Zeichen, ein anderes lässt sich wählen und kommt über den Link an
+{
+  const page = await open(360, 640, 'de-DE');
+  await page.click('#steps [data-s="3"]');
+  const auto = await page.evaluate(() => [...document.querySelectorAll('#city option')].map(o => { const e = document.querySelector('#city'); e.value = o.value; e.dispatchEvent(new Event('change')); const b = [...document.querySelectorAll('#st button')]; return [o.value, document.querySelector('#st [aria-pressed=true]').dataset.m, b.length === 5 && b.every(q => q.title)]; }));
+  check('stamps: every scene has five to pick from', auto.every(a => a[2]) && new Set(auto.map(a => a[1])).size > 20, `${new Set(auto.map(a => a[1])).size} drawings`);
+  check('stamps: New Year has no tree', auto.filter(a => /^ny|newyear/.test(a[0])).every(a => a[1] === 'feuer'));
+  await page.click('#steps [data-s="1"]');
+  await page.selectOption('#city', 'nytrier');
+  await page.click('#steps [data-s="3"]');
+  await page.click('#st [data-m="klee"]');
+  check('stamps: row fits', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#st>*')].every(e => e.getBoundingClientRect().right <= innerWidth && e.getBoundingClientRect().width >= 44)));
+  await shot(page, `${shots}stamps.png`);
+  await page.click('#gif'); await page.click('#oL');
+  await page.waitForSelector('#lk:not([hidden])');
+  const url = await page.inputValue('#lu');
+  await page.goto('about:blank'); await page.goto(url);
+  await page.waitForFunction(() => !!window.pc);
+  check('stamps: choice arrives with the link', await page.evaluate(() => pcstate().mk) === 'klee');
+  await page.context().close();
+}
+
 // Drohnenshow: nur an Silvester, eigener Ablauf aus Text, Emoji, Ort und Grüßen, kommt über den Link an
 {
   const page = await open(360, 640, 'de-DE');
@@ -400,6 +422,25 @@ for (const [w, h] of [[393, 700], [320, 540], [1280, 700]]) {
     await page.waitForFunction(() => !document.body.classList.contains('tippt'));
   }
   check('iPhone layout returns after typing', await page.evaluate(() => !document.body.style.height && document.querySelector('.bar').getBoundingClientRect().bottom <= innerHeight + 1));
+  // Drohnen-Schritt: Das Fenster steht über der Tastatur, Buchstaben führen zum Hinweis
+  await page.click('#steps [data-s="1"]');
+  await page.selectOption('#city', 'newyear');
+  await page.click('#show [data-w="1"]');
+  await page.click('#seq [data-i="neu"]');
+  for (const id of ['emo', 'dti']) {
+    await page.click(`#dart [data-a="${id === 'emo' ? 'emoji' : 'text'}"]`);
+    await page.click('#' + id);
+    await page.evaluate(() => keyboard(420, 0));
+    const over = await page.waitForFunction(i => { const d = document.querySelector('#dd').getBoundingClientRect(), f = document.querySelector('#' + i).getBoundingClientRect(), o = document.querySelector('#dok').getBoundingClientRect(); return d.top >= 0 && o.bottom <= 325 && f.width > 200 && f.bottom < o.top; }, id, { timeout: 20000 }).then(() => true, () => false);
+    if (id === 'emo') {
+      await page.keyboard.type('h');
+      check('letters in the emoji field lead to a hint', await page.evaluate(() => document.querySelector('#emo').value === '' && document.querySelector('#dhi').matches('.falsch') && /Smiley/.test(document.querySelector('#dhi').textContent)));
+      await shot(page, `${shots}iphone-emoji.png`);
+    }
+    check(`drone step stays above the keyboard (${id})`, over);
+    await page.evaluate(() => { document.activeElement.blur(); keyboard(745, 0); });
+    await page.waitForFunction(() => !document.querySelector('#dd').matches('.tast'));
+  }
   await context.close();
 }
 
