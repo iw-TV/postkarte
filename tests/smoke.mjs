@@ -189,6 +189,28 @@ for (const [w, h, locale] of [[393, 674, 'de-DE'], [360, 640, 'en-US'], [320, 54
   await context.close();
 }
 
+// Briefmarke: jedes Motiv hat sein Zeichen, ein anderes lässt sich wählen und kommt über den Link an
+{
+  const page = await open(360, 640, 'de-DE');
+  await page.click('#steps [data-s="3"]');
+  const auto = await page.evaluate(() => [...document.querySelectorAll('#city option')].map(o => { const e = document.querySelector('#city'); e.value = o.value; e.dispatchEvent(new Event('change')); const b = [...document.querySelectorAll('#st button')]; return [o.value, document.querySelector('#st [aria-pressed=true]').dataset.m, b.length === 5 && b.every(q => q.title)]; }));
+  check('stamps: every scene has five to pick from', auto.every(a => a[2]) && new Set(auto.map(a => a[1])).size > 20, `${new Set(auto.map(a => a[1])).size} drawings`);
+  check('stamps: New Year has no tree', auto.filter(a => /^ny|newyear/.test(a[0])).every(a => a[1] === 'feuer'));
+  await page.click('#steps [data-s="1"]');
+  await page.selectOption('#city', 'nytrier');
+  await page.click('#steps [data-s="3"]');
+  await page.click('#st [data-m="klee"]');
+  check('stamps: row fits', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#st>*')].every(e => e.getBoundingClientRect().right <= innerWidth && e.getBoundingClientRect().width >= 44)));
+  await shot(page, `${shots}stamps.png`);
+  await page.click('#gif'); await page.click('#oL');
+  await page.waitForSelector('#lk:not([hidden])');
+  const url = await page.inputValue('#lu');
+  await page.goto('about:blank'); await page.goto(url);
+  await page.waitForFunction(() => !!window.pc);
+  check('stamps: choice arrives with the link', await page.evaluate(() => pcstate().mk) === 'klee');
+  await page.context().close();
+}
+
 // Drohnenshow: nur an Silvester, eigener Ablauf aus Text, Emoji, Ort und Grüßen, kommt über den Link an
 {
   const page = await open(360, 640, 'de-DE');

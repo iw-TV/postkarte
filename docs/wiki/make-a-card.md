@@ -8,7 +8,7 @@ Three tabs, from left to right. You see every change on the card at once.
 | --- | --- |
 | **1. Picture** | Scene, guests, background colour, greetings in more languages |
 | **2. Text** | Who it is for, who it is from, message, signature with your finger |
-| **Extras** | How the scene builds up, small line, big word, caption, address, your own photo on the stamp |
+| **Extras** | How the scene builds up, small line, big word, caption, address, the drawing or your own photo on the stamp |
 
 - **Turn the picture:** drag it with your finger or the mouse.
 - **See the back:** tap the card.

@@ -66,6 +66,7 @@ npm test
 
 | File | What it does |
 | --- | --- |
+| `src/stamps.js` | The drawings on the stamps |
 | `src/drones.js` | The drone show: turns texts, emojis and a globe into lights |
 | `src/scenes.js` | The buildings and scenes. Add your own city here, and a hiding place for the robot in the list at the end |
 | `src/engine.js` | 3D engine: materials, light, snow, build effects, guests |
